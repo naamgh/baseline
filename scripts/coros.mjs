@@ -65,9 +65,9 @@ export async function fetchCoros({ full = false } = {}) {
     rows.push(clean({
       date: iso(d), src: 'coros',
       hrv: num(pick(o, ['avgSleepHrv', 'sleepHrvAvg'])), hrvBase: num(pick(o, ['sleepHrvBase', 'baseline'])),
-      hrvLow: num(pick(o, ['sleepHrvAllAvgMin', 'sleepHrvLow'])), hrvHigh: num(pick(o, ['sleepHrvAllAvgMax', 'sleepHrvHigh'])),
+      ...hrvRange(o.sleepHrvIntervalList),
       rhr: num(pick(o, ['testRhr', 'rhr'])), load7: num(pick(o, ['ati'])), load42: num(pick(o, ['cti'])),
-      ratio: num(pick(o, ['tiredRateNew', 'trainingLoadRatio'])), vo2: num(pick(o, ['vo2max'])),
+      ratio: num(pick(o, ['trainingLoadRatio'])), vo2: num(pick(o, ['vo2max'])),
       recovery: num(pick(o, ['recoveryPct'])), dayLoad: num(pick(o, ['trainingLoad'])),
     }));
   };
@@ -111,8 +111,9 @@ export async function fetchCoros({ full = false } = {}) {
     const snap = clean({
       date: today(), src: 'coros', rhr: num(si.rhr), recovery: num(si.recoveryPct),
       hrv: num(pick(hrvD, ['avgSleepHrv', 'sleepHrvAvg'])), hrvBase: num(pick(hrvD, ['sleepHrvBase', 'baseline'])),
-      hrvLow: num(pick(hrvD, ['sleepHrvAllAvgMin', 'sleepHrvLow'])), hrvHigh: num(pick(hrvD, ['sleepHrvAllAvgMax', 'sleepHrvHigh'])),
+      ...hrvRange(hrvD.sleepHrvAllIntervalList),
     });
+    console.log('  coros hrv sample:', JSON.stringify({ avg: hrvD.avgSleepHrv, base: hrvD.sleepHrvBase, all: hrvD.sleepHrvAllIntervalList, iv: hrvD.sleepHrvIntervalBase }));
     if (Object.keys(snap).length > 2) daily = upsertDaily(daily, [snap]);
     writeJson(src('profile.json'), profile);
   } catch (e) { errors.push(e.message); }
@@ -121,4 +122,11 @@ export async function fetchCoros({ full = false } = {}) {
   writeJson(src('coros-daily.json'), daily);
   writeJson(src('coros-state.json'), { ...state, backfilled: state.backfilled || errors.length === 0 });
   return { ok: errors.length === 0, count: acts.length, added: fresh.length, days: daily.length, errors };
+}
+
+// Coros gives the HRV normal range as a list of zone boundaries: [low, normal-low, normal-high, high].
+function hrvRange(list) {
+  if (!Array.isArray(list) || list.length < 2) return {};
+  const [lo, hi] = list.length >= 4 ? [list[1], list[2]] : [list[0], list[list.length - 1]];
+  return { hrvLow: num(lo), hrvHigh: num(hi) };
 }
