@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { useParam } from '../lib/params.js';
 import { Card, CardHead, Chips, PageHead, RANGES, Stat, Num, Empty, Legend } from '../components/ui.jsx';
 import { Bars, Lines, Ring } from '../components/charts.jsx';
 import { SHADE } from '../lib/colors.js';
@@ -12,7 +13,7 @@ const NAME = { run: 'Running', ride: 'Cycling', swim: 'Swimming' };
 const gid = (g) => String(g || '').replace(/^[a-z]/i, '');
 
 export default function Sport({ d, go, sport }) {
-  const [range, setRange] = useState('3m');
+  const [range, setRange] = useParam('r', '3m');
   const t = d.config.targets || {};
   const isRun = sport === 'run', isRide = sport === 'ride', isSwim = sport === 'swim';
   const all = useMemo(() => d.activities.filter((a) => a.sport === sport), [d, sport]);
@@ -119,7 +120,7 @@ export default function Sport({ d, go, sport }) {
               <Bars data={longBars} keys={[{ key: 'v', color: SHADE.mid, label: 'Longest' }]} target={21.1} height={200} format={(v) => `${v.toFixed(1)} km`} ariaLabel="Longest run each week, half marathon distance marked" />
             </Card>
             <Card span="s6">
-              <CardHead title="Sub-2 half" right={goals.races[0]?.sport === 'run' ? <span className="muted">{goals.races[0].days} days to {goals.races[0].name.replace('HOKA Runaway ', '')}</span> : null} />
+              <CardHead title="Sub-2 half" info="Two independent estimates. Coros predicts from your running fitness model. The second uses the Riegel formula on your fastest run of 5 km or more in the last 90 days, which tends to be optimistic from short runs." right={goals.races[0]?.sport === 'run' ? <span className="muted">{goals.races[0].days} days to {goals.races[0].name.replace('HOKA Runaway ', '')}</span> : null} />
               <div className="pred-grid">
                 <Stat label="Coros predicts" value={d.profile.coros?.predictions?.half ? dur(d.profile.coros.predictions.half) : '-'} />
                 <Stat label="Recent best run" value={goals.riegel ? dur(goals.riegel.t) : '-'} sub={goals.riegel ? `from ${km(goals.riegel.from.dist)} km` : null} />
@@ -155,7 +156,7 @@ export default function Sport({ d, go, sport }) {
               </Card>
             )}
             <Card span="s6">
-              <CardHead title="Peaks Challenge readiness" right={<span className="muted">last 8 weeks</span>} />
+              <CardHead title="Peaks Challenge readiness" info="How your last 8 weeks compare with the day itself: 235 km and about 4,000 m of climbing, finished on the back of Falls with 200 km in your legs. FTP is the power you can hold for about an hour, divided by your weight." right={<span className="muted">last 8 weeks</span>} />
               <div className="ring-row">
                 <MiniRing label="Longest ride" value={(longest8?.dist || 0) / 1000} max={235} unit="km" tone="ride" onClick={longest8 && (() => go('activity/' + longest8.id))} />
                 <MiniRing label="Most climbing" value={climb8?.elev || 0} max={4000} unit="m" tone="ride" onClick={climb8 && (() => go('activity/' + climb8.id))} />

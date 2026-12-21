@@ -67,6 +67,10 @@ jobs:
           git diff --cached --quiet || git commit -m "Daily data refresh $(TZ=Australia/Sydney date +%Y-%m-%d)"
           git push
 
+      - name: Check config.json is valid
+        if: steps.gate.outputs.skip != 'true'
+        run: node -e "JSON.parse(require('fs').readFileSync('public/data/config.json','utf8'))" || (echo "::error file=public/data/config.json::config.json has a typo. The site was not updated, so the last good version stays live." && exit 1)
+
       - name: Build site
         if: steps.gate.outputs.skip != 'true'
         env:

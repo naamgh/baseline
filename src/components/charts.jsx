@@ -67,6 +67,7 @@ export function Bars({ data, keys, height = 180, format = (v) => v, target, high
                   return (
                     <motion.rect key={k.key} x={x(i)} width={bw} rx={top ? Math.min(6, bw / 2) : 0}
                       fill={k.color} opacity={last || !highlightLast ? 1 : 0.78}
+                      stroke={keys.length > 1 ? '#121214' : undefined} strokeWidth={keys.length > 1 ? 1 : 0}
                       initial={reduce ? false : { y: y(0), height: 0 }}
                       animate={{ y: y1, height: Math.max(0, y0 - y1) }}
                       transition={{ duration: 0.8, delay: reduce ? 0 : i * 0.012, ease }} />

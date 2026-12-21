@@ -17,7 +17,7 @@ const NAV = [
 ];
 
 function useRoute() {
-  const read = () => location.hash.replace(/^#\/?/, '');
+  const read = () => location.hash.replace(/^#\/?/, '').split('?')[0];
   const [route, setRoute] = useState(read);
   useEffect(() => {
     const f = () => setRoute(read());
@@ -97,6 +97,7 @@ function Status({ meta }) {
 function Alerts({ d }) {
   const s = d.meta.sources || {};
   const items = [];
+  if (d.configError) items.push("config.json couldn't be read, probably a typo. Showing default targets until it's fixed. The daily build also checks it and won't publish a broken one.");
   if (s.garmin?.keyProblem) items.push('Garmin rejected the API key. It has probably expired. Make a new one on the Garmin Connect website and update the GARMIN_API_KEY secret on GitHub.');
   const exp = d.config.garminKeyExpires;
   if (exp) {

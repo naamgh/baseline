@@ -5,6 +5,7 @@ import { C } from '../lib/colors.js';
 import { addDays, fmtDate, km, dur, pace, daysBetween } from '../lib/format.js';
 import { sportWeek, avg } from '../lib/data.js';
 import { goalStatus, recent, sleepMin } from '../lib/insights.js';
+import CourseProfile from '../components/CourseProfile.jsx';
 
 export default function Goals({ d, go }) {
   const g = useMemo(() => goalStatus(d), [d]);
@@ -31,10 +32,17 @@ export default function Goals({ d, go }) {
       <PageHead title="Goals" sub="Targets live in public/data/config.json, edit them on GitHub any time" />
       <div className="bento">
         {g.races.map((r, i) => (
-          <Card key={r.name} tone={r.sport === 'ride' ? 'ride' : 'run'} span="s4" delay={i * 0.05} className="race-card">
+          <Card key={r.name} tone={r.sport === 'ride' ? 'ride' : 'run'} span={r.profile || r.gpx ? 's12' : 's6'} delay={i * 0.05} className="race-card">
             <CardHead title={r.name} right={r.dateConfirmed === false ? <span className="badge">Date TBC</span> : null} />
             <div className="cd-num"><Num value={r.days} className="xl grad-text" /><span>days</span></div>
             <div className="muted">{fmtDate(r.date, true)} · {r.weeks} weeks · goal {r.goal}</div>
+            {r.course && <p className="course-text">{r.course}{r.climbM ? ` · about ${r.climbM} m of climbing` : ''}</p>}
+            {(r.profile || r.gpx) ? (
+              <>
+                <CourseProfile race={r} height={170} />
+                {r.profileNote && !r.gpx && <p className="muted small">{r.profileNote}</p>}
+              </>
+            ) : <p className="muted small">No course profile yet. Download the official course GPX, add it to public/data/courses/ and set "gpx" for this race in config.json.</p>}
             {r.sport === 'run' && (
               <div className="kv">
                 <span>Goal pace</span><b>{pace((r.distanceKm * 1000) / r.goalSec)} /km</b>
@@ -52,7 +60,7 @@ export default function Goals({ d, go }) {
         ))}
 
         <Card tone="run" span="s6">
-          <CardHead title="Sub-2 half predictor" />
+          <CardHead title="Sub-2 half predictor" info="Coros predicts from your running fitness model. The second estimate uses the Riegel formula on your fastest run of 5 km or more in the last 90 days, which tends to be optimistic from short runs." />
           <div className="pred-grid">
             <Stat label="Coros EvoLab" value={d.profile.coros?.predictions?.half ? dur(d.profile.coros.predictions.half) : '-'} sub={d.profile.coros?.thresholdPace ? `threshold ${pace(1000 / d.profile.coros.thresholdPace)} /km` : null} />
             <Stat label="From your best recent run" value={g.riegel ? dur(g.riegel.t) : '-'} sub={g.riegel ? `${km(g.riegel.from.dist)} km on ${fmtDate(g.riegel.from.date)}` : 'needs a 5 km+ run in 90 days'} />

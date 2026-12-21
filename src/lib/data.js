@@ -3,12 +3,22 @@ import { todayStr, addDays, weekStart, daysBetween } from './format.js';
 
 const base = import.meta.env.BASE_URL + 'data/';
 const get = (f) => fetch(base + f, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// Used when config.json is missing or has a typo, so the site still works.
+const DEFAULT_CONFIG = {
+  ftpWatts: 230, thresholdHr: 170,
+  targets: { runKmPerWeek: 30, rideKmPerWeek: 200, sleepHours: 7, weightKg: [65, 60], ftpWattsPerKg: 3.5 },
+  races: [],
+};
 
 export function useData() {
   const [data, setData] = useState(null);
   useEffect(() => {
     Promise.all(['activities.json', 'daily.json', 'profile.json', 'config.json', 'meta.json'].map(get)).then(
-      ([activities, daily, profile, config, meta]) => setData(derive({ activities: activities || [], daily: daily || [], profile: profile || {}, config: config || {}, meta: meta || {} }))
+      ([activities, daily, profile, config, meta]) => setData(derive({
+        activities: activities || [], daily: daily || [], profile: profile || {}, meta: meta || {},
+        config: config ? { ...DEFAULT_CONFIG, ...config, targets: { ...DEFAULT_CONFIG.targets, ...config.targets } } : DEFAULT_CONFIG,
+        configError: !config,
+      }))
     );
   }, []);
   return data;
@@ -88,4 +98,22 @@ export function riegelHalf(acts, today) {
     if (!best || t < best.t) best = { t, from: a };
   }
   return best;
+}
+
+// HRV normal range for a day: Coros only publishes it on some days, so carry the last one forward.
+export function hrvRangeOn(d, date) {
+  let best = null;
+  for (const r of d.daily) {
+    if (r.date > date) break;
+    if (r.hrvLow != null) best = r;
+  }
+  return best ? { lo: best.hrvLow, hi: best.hrvHigh } : null;
+}
+
+// One resting HR definition used everywhere: 7-day average, with today's reading alongside.
+export function restingHr(d) {
+  const vals = [];
+  for (let i = 0; i < 7; i++) { const r = d.byDay.get(addDays(d.today, -i)); if (r?.rhr) vals.push(r.rhr); }
+  const today = d.byDay.get(d.today)?.rhr ?? d.byDay.get(addDays(d.today, -1))?.rhr ?? null;
+  return { avg7: vals.length ? Math.round(avg(vals)) : null, today };
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useParam } from '../lib/params.js';
 import { Card, CardHead, Chips, PageHead, RANGES, Legend, Empty, Stat } from '../components/ui.jsx';
 import { Bars, Lines } from '../components/charts.jsx';
 import { C, SHADE } from '../lib/colors.js';
@@ -7,7 +7,7 @@ import { avg } from '../lib/data.js';
 import { useDaily } from './Recovery.jsx';
 
 export default function Health({ d }) {
-  const [range, setRange] = useState('3m');
+  const [range, setRange] = useParam('r', '3m');
   const days = useDaily(d, range);
   const labels = days.map((x) => fmtDate(x.date));
   const pts = (f) => days.map((x, i) => ({ x: i, y: x.v ? f(x.v) ?? null : null }));

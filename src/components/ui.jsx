@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { animate, motion, useInView, useReducedMotion } from 'motion/react';
 import { C } from '../lib/colors.js';
 
@@ -24,12 +24,23 @@ export function Card({ tone = 'other', className = '', span, onClick, children, 
   );
 }
 
-export function CardHead({ icon, title, right }) {
+export function CardHead({ icon, title, right, info }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
   return (
-    <div className="card-head">
-      <h2 className="card-title">{icon && <span className="dot" aria-hidden="true" />}{title}</h2>
-      {right && <span className="card-right">{right}</span>}
-    </div>
+    <>
+      <div className="card-head">
+        <h2 className="card-title">
+          {icon && <span className="dot" aria-hidden="true" />}{title}
+          {info && (
+            <button className="info-b" aria-expanded={open} aria-controls={id} aria-label={`What is ${typeof title === 'string' ? title : 'this'}?`}
+              onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>i</button>
+          )}
+        </h2>
+        {right && <span className="card-right">{right}</span>}
+      </div>
+      {info && open && <p id={id} className="info">{info}</p>}
+    </>
   );
 }
 

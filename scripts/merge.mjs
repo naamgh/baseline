@@ -39,7 +39,9 @@ export function merge() {
   const routesIn = readJson(src('strava-routes.json'), {});
   const routes = {};
   fs.rmSync(pub('details'), { recursive: true, force: true });
-  const activities = groups.map((g) => {
+  // Drop broken recordings: under 2 minutes and under 500 m (a watch started by mistake).
+  const junk = (g) => g.every((a) => (a.time || 0) < 120 && (a.dist || 0) < 500);
+  const activities = groups.filter((g) => !junk(g)).map((g) => {
     const [primary, ...rest] = g;
     const out = {};
     for (const a of [...rest].reverse()) Object.assign(out, a);
@@ -80,6 +82,8 @@ export function merge() {
     days.set(r.date, merged);
   }
   const daily = [...days.values()].filter((r) => r.date).sort((a, b) => a.date.localeCompare(b.date));
+  // Resting HR under 40 bpm is a bad reading for this athlete, not a real value.
+  for (const r of daily) if (r.rhr != null && r.rhr < 40) delete r.rhr;
 
   const profile = readJson(src('profile.json'), {});
   writeJson(pub('activities.json'), activities);

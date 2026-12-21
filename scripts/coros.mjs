@@ -65,7 +65,7 @@ export async function fetchCoros({ full = false } = {}) {
     rows.push(clean({
       date: iso(d), src: 'coros',
       hrv: num(pick(o, ['avgSleepHrv', 'sleepHrvAvg'])), hrvBase: num(pick(o, ['sleepHrvBase', 'baseline'])),
-      ...hrvRange(o.sleepHrvIntervalList),
+      // No HRV range here: the per-day lists aren't the official normal range and gave wrong bands.
       rhr: num(pick(o, ['testRhr', 'rhr'])), load7: num(pick(o, ['ati'])), load42: num(pick(o, ['cti'])),
       ratio: num(pick(o, ['trainingLoadRatio'])), vo2: num(pick(o, ['vo2max'])),
       recovery: num(pick(o, ['recoveryPct'])), dayLoad: num(pick(o, ['trainingLoad'])),

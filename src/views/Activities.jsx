@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useParam } from '../lib/params.js';
 import { Card, Chips, PageHead, Empty } from '../components/ui.jsx';
 import SportIcon from '../components/SportIcon.jsx';
 import { sportColor, SPORT_LABEL, SPORTS } from '../lib/colors.js';
@@ -30,8 +31,8 @@ export function ActivityRow({ a, onClick }) {
 }
 
 export default function Activities({ d, go }) {
-  const [q, setQ] = useState('');
-  const [sport, setSport] = useState('all');
+  const [q, setQ] = useParam('q', '');
+  const [sport, setSport] = useParam('sport', 'all');
   const [limit, setLimit] = useState(60);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();

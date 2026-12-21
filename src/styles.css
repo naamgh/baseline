@@ -84,7 +84,7 @@ h1, h2, h3, p { margin: 0; }
 .card-glow { display: none; }
 .card-click { cursor: pointer; }
 .card-click:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.22); }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; min-height: 22px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 12px; min-height: 22px; }
 .card-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
 .card-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); }
 .card-right { font-size: 12.5px; }
@@ -307,3 +307,41 @@ h2.card-title { margin: 0; }
   .nav-in { mask-image: linear-gradient(90deg, #000 85%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 40px; }
 }
 .map-skeleton { border-radius: 20px; background: rgba(255, 255, 255, 0.04); }
+
+.card-right { margin-left: auto; }
+.card-title { white-space: nowrap; }
+.leaf.leaflet-container, .leaf { background: #111214 !important; }
+
+/* info buttons */
+.info-b { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 6px; border-radius: 50%; font-size: 11px; font-weight: 700; font-style: italic; font-family: Georgia, serif; color: var(--ink-2); background: rgba(255, 255, 255, 0.1); vertical-align: 1px; }
+.info-b:hover, .info-b[aria-expanded="true"] { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.info { margin: -4px 0 14px; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.5; color: var(--ink-2); background: rgba(255, 255, 255, 0.06); white-space: normal; }
+.info-wrap { position: relative; display: inline; }
+.info-pop { position: absolute; z-index: 20; left: 0; top: 24px; width: min(300px, 75vw); padding: 10px 12px; border-radius: 14px; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ink); white-space: normal; background: rgba(30, 30, 34, 0.96); border: 0.5px solid rgba(255, 255, 255, 0.16); box-shadow: 0 16px 40px -12px #000; }
+
+/* Today card */
+.today { overflow: visible; }
+.verdict { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+.verdict-dot { flex: none; width: 14px; height: 14px; margin-top: 10px; border-radius: 50%; background: var(--ink-3); }
+.call-hard .verdict-dot { background: #30D158; box-shadow: 0 0 0 5px rgba(48, 209, 88, 0.18); }
+.call-easy .verdict-dot { background: #FF9F0A; box-shadow: 0 0 0 5px rgba(255, 159, 10, 0.18); }
+.call-rest .verdict-dot { background: #FF453A; box-shadow: 0 0 0 5px rgba(255, 69, 58, 0.18); }
+.verdict-label { font-size: clamp(28px, 4vw, 38px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; }
+.verdict-why { margin-top: 4px; color: var(--ink-2); font-size: 14px; }
+.today-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tm { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 18px; background: rgba(255, 255, 255, 0.06); min-width: 0; }
+.tm-l { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.tm-v { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tm-v small { font-size: 13px; color: var(--ink-3); font-weight: 600; margin-left: 3px; letter-spacing: 0; }
+.tm-s { font-size: 12px; color: var(--ink-3); }
+@media (max-width: 640px) { .today-grid { grid-template-columns: 1fr 1fr; } }
+.body-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 640px) { .body-grid.four { grid-template-columns: 1fr 1fr; } }
+
+/* races */
+.course { margin-top: 12px; }
+.course .mark { fill: var(--ink-2); font-size: 11px; }
+.course-gain { position: absolute; right: 8px; top: 0; font-size: 11px; color: var(--ink-3); }
+.course-text { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); }
+.cd-num .num.xl { font-size: clamp(48px, 7vw, 72px); }
+.search input::placeholder { color: rgba(235, 235, 245, 0.6); }

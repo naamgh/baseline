@@ -87,7 +87,7 @@ export default function ActivityDetail({ d, id, go }) {
 
         {zones && (
           <Card tone="heart" span="s4">
-            <CardHead title="Heart rate zones" right={<span className="muted">LTHR {lthr}</span>} />
+            <CardHead title="Heart rate zones" info="Time in each zone, based on your threshold heart rate (LTHR, the hardest effort you can hold for about an hour). Z2 is easy aerobic work, Z4 is around threshold, Z5 is above it." right={<span className="muted">LTHR {lthr}</span>} />
             <div className="zones">
               {zones.map((z) => (
                 <div key={z.n} className="zone">

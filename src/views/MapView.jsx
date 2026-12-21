@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useParam } from '../lib/params.js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import polyline from '@mapbox/polyline';
@@ -45,8 +46,8 @@ export default function MapView({ d, go }) {
   const ref = useRef(null);
   const map = useMap(ref);
   const [routes, setRoutes] = useState(null);
-  const [sport, setSport] = useState('all');
-  const [year, setYear] = useState('all');
+  const [sport, setSport] = useParam('sport', 'all');
+  const [year, setYear] = useParam('year', 'all');
   const layer = useRef(null);
   const years = useMemo(() => [...new Set(d.activities.map((a) => a.date.slice(0, 4)))].sort().reverse(), [d]);
   const sports = useMemo(() => [...new Set(d.activities.filter((a) => !a.indoor).map((a) => a.sport))], [d]);

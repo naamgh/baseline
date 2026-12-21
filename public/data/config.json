@@ -9,13 +9,134 @@
     "runKmPerWeek": 30,
     "rideKmPerWeek": 200,
     "sleepHours": 7,
-    "weightKg": [65, 60],
+    "weightKg": [
+      65,
+      60
+    ],
     "ftpWattsPerKg": 3.5
   },
   "races": [
-    { "name": "HOKA Runaway Sydney Half", "date": "2027-05-02", "sport": "run", "distanceKm": 21.0975, "goal": "1:59:59" },
-    { "name": "Parramatta Half Marathon", "date": "2027-06-27", "sport": "run", "distanceKm": 21.0975, "goal": "1:59:59", "dateConfirmed": false },
-    { "name": "Peaks Challenge Falls Creek", "date": "2028-03-05", "sport": "ride", "distanceKm": 235, "elevationM": 4000, "goal": "9:59:59", "dateConfirmed": false }
+    {
+      "name": "HOKA Runaway Sydney Half",
+      "date": "2027-05-02",
+      "sport": "run",
+      "distanceKm": 21.0975,
+      "goal": "1:59:59",
+      "course": "Starts on the Cahill Expressway, finishes in The Domain",
+      "climbM": 186
+    },
+    {
+      "name": "Parramatta Half Marathon",
+      "date": "2027-06-27",
+      "sport": "run",
+      "distanceKm": 21.0975,
+      "goal": "1:59:59",
+      "dateConfirmed": false,
+      "course": "Closed roads through Parramatta Park, the CBD and the river foreshore, finishing inside CommBank Stadium"
+    },
+    {
+      "name": "Peaks Challenge Falls Creek",
+      "date": "2028-03-05",
+      "sport": "ride",
+      "distanceKm": 235,
+      "elevationM": 4000,
+      "goal": "9:59:59",
+      "dateConfirmed": false,
+      "course": "Falls Creek, Tawonga Gap, Mt Hotham, Omeo, then the back of Falls",
+      "profile": [
+        [
+          0,
+          1580
+        ],
+        [
+          29.8,
+          380
+        ],
+        [
+          33.5,
+          430
+        ],
+        [
+          41,
+          906
+        ],
+        [
+          48,
+          370
+        ],
+        [
+          60,
+          420
+        ],
+        [
+          74,
+          500
+        ],
+        [
+          92,
+          1350
+        ],
+        [
+          104,
+          1800
+        ],
+        [
+          116,
+          1560
+        ],
+        [
+          130,
+          1150
+        ],
+        [
+          161,
+          650
+        ],
+        [
+          175,
+          620
+        ],
+        [
+          188,
+          600
+        ],
+        [
+          200,
+          670
+        ],
+        [
+          212,
+          1230
+        ],
+        [
+          222.6,
+          1650
+        ],
+        [
+          235,
+          1580
+        ]
+      ],
+      "marks": [
+        {
+          "k": 41,
+          "name": "Tawonga Gap"
+        },
+        {
+          "k": 104,
+          "name": "Mt Hotham"
+        },
+        {
+          "k": 161,
+          "name": "Omeo"
+        },
+        {
+          "k": 222.6,
+          "name": "Back of Falls (top)"
+        }
+      ],
+      "profileNote": "Simplified from the official climb stats: Tawonga Gap 7.5 km at 6%, Mt Hotham 29.9 km at 4%, Falls Creek 22.6 km at 4%. Add the official GPX for the exact profile."
+    }
   ],
   "garminKeyExpires": null
 }
