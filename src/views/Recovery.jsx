@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, CardHead, Chips, PageHead, RANGES, Legend, Empty, Stat } from '../components/ui.jsx';
 import { Bars, Lines } from '../components/charts.jsx';
-import { C, SLEEP_STAGES } from '../lib/colors.js';
+import { C, SLEEP_STAGES, SHADE } from '../lib/colors.js';
 import { addDays, fmtDate, hm } from '../lib/format.js';
 import { dailyRange, avg } from '../lib/data.js';
 
@@ -41,10 +41,10 @@ export default function Recovery({ d }) {
         <Card tone="sleep" span="s3" delay={0.12}><Stat label={`Nights over ${sleepT}h`} value={slept.length ? `${nightsOk}/${slept.length}` : '-'} sub={slept.length ? `${Math.round((nightsOk / slept.length) * 100)}%` : null} /></Card>
 
         <Card tone="recovery" span="s8">
-          <CardHead title="Overnight HRV" right={<Legend items={[{ label: 'HRV', color: '#fff' }, { label: 'Baseline', color: '#8E939C', dashed: true }, { label: 'Normal range', color: 'rgba(255,255,255,0.2)' }]} />} />
+          <CardHead title="Overnight HRV" right={<Legend items={[{ label: 'HRV', color: '#fff' }, { label: 'Baseline', color: SHADE.mid, dashed: true }, { label: 'Normal range', color: 'rgba(255,255,255,0.2)' }]} />} />
           {has((v) => v.hrv) ? (
             <Lines labels={labels} band={days.map((x, i) => ({ x: i, lo: x.v?.hrvLow ?? null, hi: x.v?.hrvHigh ?? null }))}
-              series={[{ key: 'h', label: 'HRV', color: C.recovery.c, data: pts((v) => v.hrv), area: true }, { key: 'b', label: 'Baseline', color: '#8E939C', data: pts((v) => v.hrvBase), dashed: true, width: 1.5 }]}
+              series={[{ key: 'h', label: 'HRV', color: C.recovery.c, data: pts((v) => v.hrv), area: true }, { key: 'b', label: 'Baseline', color: SHADE.mid, data: pts((v) => v.hrvBase), dashed: true, width: 1.5 }]}
               height={230} format={(v) => `${Math.round(v)} ms`} ariaLabel="Overnight HRV with baseline and normal range" />
           ) : <Empty>No HRV in this range.</Empty>}
         </Card>

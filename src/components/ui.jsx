@@ -27,7 +27,7 @@ export function Card({ tone = 'other', className = '', span, onClick, children, 
 export function CardHead({ icon, title, right }) {
   return (
     <div className="card-head">
-      <span className="card-title">{icon && <span className="dot" />}{title}</span>
+      <h2 className="card-title">{icon && <span className="dot" aria-hidden="true" />}{title}</h2>
       {right && <span className="card-right">{right}</span>}
     </div>
   );

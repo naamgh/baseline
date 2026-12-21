@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, CardHead, Chips, PageHead, RANGES, Legend, Empty, Stat } from '../components/ui.jsx';
 import { Bars, Lines } from '../components/charts.jsx';
-import { C } from '../lib/colors.js';
+import { C, SHADE } from '../lib/colors.js';
 import { fmtDate } from '../lib/format.js';
 import { avg } from '../lib/data.js';
 import { useDaily } from './Recovery.jsx';
@@ -49,9 +49,9 @@ export default function Health({ d }) {
           <CardHead title="Body Battery (Garmin)" />
           {has((v) => v.bbCharged) ? (
             <>
-              <Legend items={[{ label: 'Charged', color: C.recovery.c }, { label: 'Drained', color: '#6C717B' }]} />
+              <Legend items={[{ label: 'Charged', color: C.recovery.c }, { label: 'Drained', color: SHADE.soft }]} />
               <Bars data={days.map((x) => ({ label: fmtDate(x.date), short: fmtDate(x.date), values: { c: x.v?.bbCharged || 0, d: x.v?.bbDrained || 0 } }))}
-                keys={[{ key: 'c', color: C.recovery.c, label: 'Charged' }, { key: 'd', color: '#6C717B', label: 'Drained' }]} height={220} format={(v) => Math.round(v)} highlightLast={false} ariaLabel="Body Battery charged and drained each day" />
+                keys={[{ key: 'c', color: C.recovery.c, label: 'Charged' }, { key: 'd', color: SHADE.soft, label: 'Drained' }]} height={220} format={(v) => Math.round(v)} highlightLast={false} ariaLabel="Body Battery charged and drained each day" />
             </>
           ) : <Empty>Body Battery appears once Garmin sends daily summaries.</Empty>}
         </Card>

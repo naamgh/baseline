@@ -5,7 +5,7 @@ import { C, SPORTS, SPORT_LABEL, sportColor, SLEEP_STAGES, SHADE } from '../lib/
 import { addDays, dayName, fmtDate, km, dur, hm, dow } from '../lib/format.js';
 import { sportWeek, avg } from '../lib/data.js';
 import { weekSummary, trendFlags, goalStatus, recent, sleepMin } from '../lib/insights.js';
-import { RouteMini } from './MapView.jsx';
+import RouteMini from '../components/LazyRoute.jsx';
 import { ActivityRow } from './Activities.jsx';
 
 export default function Overview({ d, go }) {
@@ -55,7 +55,7 @@ export default function Overview({ d, go }) {
     <div className="bento">
       <Card tone="ride" span="hero" className="hero">
         <div className="card-head">
-          <span className="card-title">{fmtDate(wStart)} to {fmtDate(addDays(wStart, 6))}</span>
+          <h2 className="card-title">{fmtDate(wStart)} to {fmtDate(addDays(wStart, 6))}</h2>
           <Chips label="Week" value={sel} onChange={setSel} options={[{ value: 'this', label: 'This week' }, { value: 'last', label: 'Last week' }]} />
         </div>
         <div className="hero-main">

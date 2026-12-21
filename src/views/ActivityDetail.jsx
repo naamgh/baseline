@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card, CardHead, Stat, Legend } from '../components/ui.jsx';
 import { Lines } from '../components/charts.jsx';
-import { RouteMini } from './MapView.jsx';
+import RouteMini from '../components/LazyRoute.jsx';
 import { loadDetail, loadRoutes } from '../lib/data.js';
-import { C, sportColor, SPORT_LABEL, grad, ZONE_SHADES } from '../lib/colors.js';
+import { C, sportColor, SPORT_LABEL, grad, ZONE_SHADES, SHADE } from '../lib/colors.js';
 import { fmtDate, fmtTime, km, dur, pace, kmh, dayName } from '../lib/format.js';
 
 const ZONES = [
@@ -79,9 +79,9 @@ export default function ActivityDetail({ d, id, go }) {
 
         {ser?.main && (
           <Card tone={a.sport} span="s8">
-            <CardHead title={ser.main.title} right={<Legend items={[{ label: ser.main.label, color: ser.main.color }, ...(ser.hr ? [{ label: 'Heart rate', color: '#9EA3AE' }] : [])]} />} />
+            <CardHead title={ser.main.title} right={<Legend items={[{ label: ser.main.label, color: ser.main.color }, ...(ser.hr ? [{ label: 'Heart rate', color: SHADE.mid }] : [])]} />} />
             <Lines labels={ser.labels} series={[{ key: 'm', label: ser.main.label, color: ser.main.color, data: ser.main.data, area: true }]} height={200} format={ser.main.fmt} ariaLabel={ser.main.title} />
-            {ser.hr && <Lines labels={ser.labels} series={[{ key: 'h', label: 'HR', color: '#9EA3AE', data: ser.hr, area: true }]} height={150} format={(v) => `${Math.round(v)} bpm`} ariaLabel="Heart rate over the activity" />}
+            {ser.hr && <Lines labels={ser.labels} series={[{ key: 'h', label: 'HR', color: SHADE.mid, data: ser.hr, area: true }]} height={150} format={(v) => `${Math.round(v)} bpm`} ariaLabel="Heart rate over the activity" />}
           </Card>
         )}
 
@@ -103,7 +103,7 @@ export default function ActivityDetail({ d, id, go }) {
         {ser?.alt && (
           <Card tone="walk" span="s12">
             <CardHead title="Elevation" />
-            <Lines labels={ser.labels} series={[{ key: 'a', label: 'Elevation', color: '#9EA3AE', data: ser.alt, area: true }]} height={130} format={(v) => `${Math.round(v)} m`} ariaLabel="Elevation profile" />
+            <Lines labels={ser.labels} series={[{ key: 'a', label: 'Elevation', color: SHADE.mid, data: ser.alt, area: true }]} height={130} format={(v) => `${Math.round(v)} m`} ariaLabel="Elevation profile" />
           </Card>
         )}
 

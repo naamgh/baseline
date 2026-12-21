@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useData } from './lib/data.js';
 import { ago } from './lib/format.js';
@@ -9,7 +9,7 @@ import Health from './views/Health.jsx';
 import Goals from './views/Goals.jsx';
 import Activities from './views/Activities.jsx';
 import ActivityDetail from './views/ActivityDetail.jsx';
-import MapView from './views/MapView.jsx';
+const MapView = lazy(() => import('./views/MapView.jsx'));
 
 const NAV = [
   { id: '', label: 'Overview' }, { id: 'run', label: 'Run' }, { id: 'ride', label: 'Ride' }, { id: 'swim', label: 'Swim' }, { id: 'recovery', label: 'Recovery' },
@@ -69,7 +69,7 @@ export default function App() {
               {section === 'goals' && <Goals d={d} go={go} />}
               {section === 'activities' && <Activities d={d} go={go} />}
               {section === 'activity' && <ActivityDetail d={d} id={route.split('/')[1]} go={go} />}
-              {section === 'map' && <MapView d={d} go={go} />}
+              {section === 'map' && <Suspense fallback={<Loading />}><MapView d={d} go={go} /></Suspense>}
             </motion.div>
           </AnimatePresence>
         )}
