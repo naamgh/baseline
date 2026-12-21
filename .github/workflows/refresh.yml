@@ -69,6 +69,8 @@ jobs:
 
       - name: Build site
         if: steps.gate.outputs.skip != 'true'
+        env:
+          VITE_CARTO_KEY: ${{ secrets.CARTO_API_KEY }}
         run: |
           npm ci
           npm run build

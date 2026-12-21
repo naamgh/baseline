@@ -24,6 +24,7 @@ Go to the repo on GitHub, then **Settings → Secrets and variables → Actions 
 | `COROS_EMAIL` | The email you sign in to Coros with |
 | `COROS_PASSWORD` | Your Coros password |
 | `COROS_REGION` | Optional. Only set it to `eu` if your Coros account is European |
+| `CARTO_API_KEY` | Free key from carto.com/basemaps/apikey for the dark map tiles |
 
 ### Strava steps
 
@@ -61,3 +62,7 @@ Everything in `public/data/config.json` can be edited on GitHub (pencil icon): w
 npm install
 npm run dev
 ```
+
+## Map key
+
+The map tiles come from CARTO and need a free key. Because the site is public, the key ends up in the page like any map key. In the CARTO dashboard, restrict it to `naamgh.github.io` so nobody else can use it.

@@ -7,7 +7,10 @@ import { sportColor, SPORT_LABEL } from '../lib/colors.js';
 import { Card, CardHead, Chips, PageHead } from '../components/ui.jsx';
 import { km } from '../lib/format.js';
 
-const TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+// CARTO needs a key on every tile. It's added at build time from the CARTO_API_KEY repo secret.
+// Without one, the map shows routes on a plain dark background instead of watermarked tiles.
+const KEY = import.meta.env.VITE_CARTO_KEY;
+const TILES = `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${KEY}`;
 const ATTR = '&copy; OpenStreetMap &copy; CARTO';
 
 function useMap(ref, opts = {}) {
@@ -15,7 +18,7 @@ function useMap(ref, opts = {}) {
   useEffect(() => {
     if (!ref.current || map.current) return;
     map.current = L.map(ref.current, { zoomControl: false, attributionControl: true, preferCanvas: true, ...opts });
-    L.tileLayer(TILES, { attribution: ATTR, subdomains: 'abcd', maxZoom: 19, detectRetina: true }).addTo(map.current);
+    if (KEY) L.tileLayer(TILES, { attribution: ATTR, maxZoom: 19, detectRetina: true }).addTo(map.current);
     if (opts.zoomControl !== false && !opts.static) L.control.zoom({ position: 'bottomright' }).addTo(map.current);
     return () => { map.current?.remove(); map.current = null; };
   }, []);
