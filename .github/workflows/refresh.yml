@@ -1,0 +1,90 @@
+name: Refresh data and deploy
+
+on:
+  schedule:
+    # GitHub cron runs in UTC. These two cover 6am Sydney in summer (AEDT) and winter (AEST).
+    # The gate step below lets only the one that lands at 6am through.
+    - cron: '0 19 * * *'
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Re-download all history instead of just recent days'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: baseline
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.gate.outputs.skip }}
+    steps:
+      - name: Only run the scheduled job at 6am Sydney time
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Australia/Sydney date +%H)" != "06" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.skip != 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Fetch Strava, Garmin and Coros
+        if: steps.gate.outputs.skip != 'true' && github.event_name != 'push'
+        env:
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+          COROS_EMAIL: ${{ secrets.COROS_EMAIL }}
+          COROS_PASSWORD: ${{ secrets.COROS_PASSWORD }}
+          COROS_REGION: ${{ secrets.COROS_REGION }}
+        run: node scripts/fetch.mjs ${{ inputs.full && '--full' || '' }}
+
+      - name: Save the new data to the repo
+        if: steps.gate.outputs.skip != 'true' && github.event_name != 'push'
+        run: |
+          git config user.name "baseline-bot"
+          git config user.email "baseline-bot@users.noreply.github.com"
+          git add data public/data
+          git diff --cached --quiet || git commit -m "Daily data refresh $(TZ=Australia/Sydney date +%Y-%m-%d)"
+          git push
+
+      - name: Build site
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

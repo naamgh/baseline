@@ -1,0 +1,122 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useData } from './lib/data.js';
+import { ago } from './lib/format.js';
+import Overview from './views/Overview.jsx';
+import Training from './views/Training.jsx';
+import Recovery from './views/Recovery.jsx';
+import Health from './views/Health.jsx';
+import Goals from './views/Goals.jsx';
+import Activities from './views/Activities.jsx';
+import ActivityDetail from './views/ActivityDetail.jsx';
+import MapView from './views/MapView.jsx';
+
+const NAV = [
+  { id: '', label: 'Overview' }, { id: 'training', label: 'Training' }, { id: 'recovery', label: 'Recovery' },
+  { id: 'health', label: 'Health' }, { id: 'goals', label: 'Goals' }, { id: 'activities', label: 'Activities' }, { id: 'map', label: 'Map' },
+];
+
+function useRoute() {
+  const read = () => location.hash.replace(/^#\/?/, '');
+  const [route, setRoute] = useState(read);
+  useEffect(() => {
+    const f = () => setRoute(read());
+    addEventListener('hashchange', f);
+    return () => removeEventListener('hashchange', f);
+  }, []);
+  const go = (r) => {
+    location.hash = '/' + r;
+    if (!r.startsWith('activity/')) window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  return [route, go];
+}
+
+export default function App() {
+  const d = useData();
+  const [route, go] = useRoute();
+  const section = route.split('/')[0];
+
+  return (
+    <>
+      <div className="bg" aria-hidden="true"><i className="b1" /><i className="b2" /><i className="b3" /><i className="b4" /><div className="grain" /></div>
+      <header className="top">
+        <button className="brand" onClick={() => go('')} aria-label="Baseline home">
+          <span className="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M2 14h4l2.5-6 4 11 3-8 1.8 3H22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+          Baseline
+        </button>
+        {d && <Status meta={d.meta} />}
+      </header>
+      <nav className="nav" aria-label="Sections">
+        <div className="nav-in">
+          {NAV.map((n) => (
+            <button key={n.id} className={`nav-b ${section === n.id || (n.id === 'activities' && section === 'activity') ? 'on' : ''}`} onClick={() => go(n.id)}>
+              {(section === n.id || (n.id === 'activities' && section === 'activity')) && <motion.span layoutId="navpill" className="nav-pill" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+              <span className="nav-lab">{n.label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+      <main className="main">
+        {!d ? <Loading /> : (
+          <AnimatePresence mode="wait">
+            <motion.div key={section + (section === 'activity' ? route : '')} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.28 }}>
+              <Alerts d={d} />
+              {section === '' && <Overview d={d} go={go} />}
+              {section === 'training' && <Training d={d} go={go} />}
+              {section === 'recovery' && <Recovery d={d} go={go} />}
+              {section === 'health' && <Health d={d} go={go} />}
+              {section === 'goals' && <Goals d={d} go={go} />}
+              {section === 'activities' && <Activities d={d} go={go} />}
+              {section === 'activity' && <ActivityDetail d={d} id={route.split('/')[1]} go={go} />}
+              {section === 'map' && <MapView d={d} go={go} />}
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </main>
+      <footer className="foot">
+        {d && <span>Updated {ago(d.meta.updated)} · refreshes daily around 6am Sydney time · {d.activities.length} activities since {d.first}</span>}
+      </footer>
+    </>
+  );
+}
+
+function Status({ meta }) {
+  const s = meta.sources || {};
+  return (
+    <div className="status" title={`Updated ${ago(meta.updated)}`}>
+      {['coros', 'garmin', 'strava'].map((k) => (
+        <span key={k} className={`st ${s[k]?.ok ? 'ok' : s[k]?.at ? 'stale' : 'off'}`} title={s[k]?.note || (s[k]?.ok ? `Updated ${ago(s[k].at)}` : 'Not connected yet')}>
+          <i />{k[0].toUpperCase() + k.slice(1)}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Alerts({ d }) {
+  const s = d.meta.sources || {};
+  const items = [];
+  if (s.garmin?.keyProblem) items.push('Garmin rejected the API key. It has probably expired. Make a new one on the Garmin Connect website and update the GARMIN_API_KEY secret on GitHub.');
+  const exp = d.config.garminKeyExpires;
+  if (exp) {
+    const days = Math.round((new Date(exp) - new Date()) / 86400000);
+    if (days <= 21) items.push(`Your Garmin API key expires in ${days} days (${exp}). Make a new one and update the GARMIN_API_KEY secret.`);
+  }
+  const nm = (k) => k[0].toUpperCase() + k.slice(1);
+  for (const k of ['coros', 'strava', 'garmin']) {
+    if (!s[k] || s[k].ok || s[k].keyProblem) continue;
+    if (s[k].skipped) items.push(`${nm(k)} isn't set up for the daily refresh yet. Add its secrets on GitHub (see the README).`);
+    else if (s[k].at) items.push(`${nm(k)} refresh failed on the last run: ${s[k].note || 'unknown error'}. Showing data from ${ago(s[k].at)}.`);
+  }
+  if (!items.length) return null;
+  return <div className="alerts">{items.map((t, i) => <div key={i} className="alert">{t}</div>)}</div>;
+}
+
+function Loading() {
+  return (
+    <div className="loading">
+      <div className="pulse" />
+      <span>Loading your data</span>
+    </div>
+  );
+}

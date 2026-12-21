@@ -1,0 +1,1 @@
+{"updated": "2026-12-21T08:40:58.786564+00:00", "sources": {"strava": {"ok": true, "at": "2026-12-21T08:40:58.786564+00:00", "count": 590, "note": "Seeded from your Strava connection"}, "coros": {"ok": true, "at": "2026-12-21T08:40:58.786564+00:00", "days": 103, "note": "Seeded from your Coros connection"}, "garmin": {"ok": false, "note": "Waiting for the first daily refresh"}}}

@@ -1,0 +1,21 @@
+{
+  "name": "Nam",
+  "timezone": "Australia/Sydney",
+  "weekStart": "monday",
+  "ftpWatts": 230,
+  "thresholdHr": 170,
+  "maxHr": 190,
+  "targets": {
+    "runKmPerWeek": 30,
+    "rideKmPerWeek": 200,
+    "sleepHours": 7,
+    "weightKg": [65, 60],
+    "ftpWattsPerKg": 3.5
+  },
+  "races": [
+    { "name": "HOKA Runaway Sydney Half", "date": "2027-05-02", "sport": "run", "distanceKm": 21.0975, "goal": "1:59:59" },
+    { "name": "Parramatta Half Marathon", "date": "2027-06-27", "sport": "run", "distanceKm": 21.0975, "goal": "1:59:59", "dateConfirmed": false },
+    { "name": "Peaks Challenge Falls Creek", "date": "2028-03-05", "sport": "ride", "distanceKm": 235, "elevationM": 4000, "goal": "9:59:59", "dateConfirmed": false }
+  ],
+  "garminKeyExpires": null
+}
