@@ -368,10 +368,11 @@ h2.card-title { margin: 0; }
 .tone-warn .ins-dot { background: #FF9F0A; }
 .ins-stat { text-align: right; flex: none; }
 .ins-stat b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
-.ins-stat span { font-size: 11.5px; color: var(--ink-3); }
-.ins-body { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); max-width: 70ch; }
+.ins-stat span { font-size: 12px; color: var(--ink-3); }
+.ins-body { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); max-width: 58ch; }
 .ins-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; }
 @media (max-width: 900px) { .ins-split { grid-template-columns: 1fr; } }
 .ins-spark { margin-top: 12px; opacity: 0.85; }
-.ins-foot { margin-top: 28px; max-width: 80ch; }
+.ins-foot { margin-top: 28px; max-width: 62ch; }
 @media (max-width: 640px) { .ins-headline { font-size: 17px; line-height: 1.5; } .ins-stat b { font-size: 24px; } }
+.ins-headline { max-width: 52ch; } .page-head p { max-width: 70ch; }
