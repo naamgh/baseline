@@ -61,7 +61,7 @@ export default function Activities({ d, go }) {
       {groups.map((g) => (
         <Card key={g.m} tone="other" className="month">
           <div className="month-head">
-            <span>{new Date(g.m + '-01T00:00:00').toLocaleString('en-AU', { month: 'long', year: 'numeric' })}</span>
+            <span>{monthName(g.m)}</span>
             <span className="muted">{g.items.length} · {km(g.items.reduce((s, a) => s + (a.dist || 0), 0), 0)} km</span>
           </div>
           <div className="act-list">{g.items.map((a) => <ActivityRow key={a.id} a={a} onClick={() => go('activity/' + a.id)} />)}</div>
@@ -73,3 +73,7 @@ export default function Activities({ d, go }) {
 }
 
 export { SRC_LABEL };
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// Built from the date text itself so it never shifts with the viewer's timezone.
+const monthName = (ym) => `${MONTHS[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)}`;

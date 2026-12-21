@@ -2,10 +2,10 @@ name: Refresh data and deploy
 
 on:
   schedule:
-    # GitHub cron runs in UTC. These two cover 6am Sydney in summer (AEDT) and winter (AEST).
-    # The gate step below lets only the one that lands at 6am through.
-    - cron: '0 19 * * *'
-    - cron: '0 20 * * *'
+    # GitHub cron runs in UTC and often runs late or skips a slot, especially on the hour.
+    # These fire at :17 past every hour from about 5am to 9am Sydney time, summer or winter.
+    # The gate below runs the first one after 6am Sydney and skips the rest once today is done.
+    - cron: '17 18-23 * * *'
   workflow_dispatch:
     inputs:
       full:
@@ -14,6 +14,9 @@ on:
         default: false
   push:
     branches: [main]
+
+env:
+  TZ: Australia/Sydney
 
 permissions:
   contents: write
@@ -30,15 +33,20 @@ jobs:
     outputs:
       skip: ${{ steps.gate.outputs.skip }}
     steps:
-      - name: Only run the scheduled job at 6am Sydney time
+      - uses: actions/checkout@v4
+
+      - name: Run once a day, from 6am Sydney time
         id: gate
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Australia/Sydney date +%H)" != "06" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            hour=$(TZ=Australia/Sydney date +%-H)
+            today=$(TZ=Australia/Sydney date +%Y-%m-%d)
+            last=$(node -e "const m=require('./public/data/meta.json');console.log(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney'}).format(new Date(m.updated)))" 2>/dev/null || echo none)
+            echo "Sydney time hour $hour, today $today, last refresh $last"
+            if [ "$hour" -lt 6 ] || [ "$hour" -gt 11 ] || [ "$last" = "$today" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
-
-      - uses: actions/checkout@v4
-        if: steps.gate.outputs.skip != 'true'
 
       - uses: actions/setup-node@v4
         if: steps.gate.outputs.skip != 'true'

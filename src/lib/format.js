@@ -61,6 +61,13 @@ export const round = (v, dp = 0) => (v == null ? '-' : Number(v).toFixed(dp));
 export function plural(n, word) {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
+// A timestamp shown as Sydney time, e.g. "6:14am Tue 22 Dec", whatever timezone the viewer is in.
+export function sydneyTime(iso) {
+  if (!iso) return '';
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-AU', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true, weekday: 'short', day: 'numeric', month: 'short' })
+    .formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.hour}:${p.minute}${(p.dayPeriod || '').toLowerCase()} ${p.weekday} ${p.day} ${p.month}`;
+}
 export function ago(iso) {
   if (!iso) return 'never';
   const m = Math.round((Date.now() - new Date(iso)) / 60000);

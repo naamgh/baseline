@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useData } from './lib/data.js';
-import { ago } from './lib/format.js';
+import { ago, sydneyTime } from './lib/format.js';
 import Overview from './views/Overview.jsx';
 import Sport from './views/Sport.jsx';
 import Recovery from './views/Recovery.jsx';
@@ -75,7 +75,7 @@ export default function App() {
         )}
       </main>
       <footer className="foot">
-        {d && <span>Updated {ago(d.meta.updated)} · refreshes daily around 6am Sydney time · {d.activities.length} activities since {d.first}</span>}
+        {d && <span>Updated {sydneyTime(d.meta.updated)} Sydney time ({ago(d.meta.updated)}) · refreshes daily from 6am · {d.activities.length} activities since {d.first} · all times Sydney</span>}
       </footer>
     </>
   );
@@ -84,7 +84,7 @@ export default function App() {
 function Status({ meta }) {
   const s = meta.sources || {};
   return (
-    <div className="status" title={`Updated ${ago(meta.updated)}`}>
+    <div className="status" title={`Updated ${sydneyTime(meta.updated)} Sydney time`}>
       {['coros', 'garmin', 'strava'].map((k) => (
         <span key={k} className={`st ${s[k]?.ok ? 'ok' : s[k]?.at ? 'stale' : 'off'}`} title={s[k]?.note || (s[k]?.ok ? `Updated ${ago(s[k].at)}` : 'Not connected yet')}>
           <i />{k[0].toUpperCase() + k.slice(1)}
