@@ -124,9 +124,11 @@ export async function fetchCoros({ full = false } = {}) {
   return { ok: errors.length === 0, count: acts.length, added: fresh.length, days: daily.length, errors };
 }
 
-// Coros gives the HRV normal range as a list of zone boundaries: [low, normal-low, normal-high, high].
+// Coros gives the HRV zones as boundaries, e.g. [5, 23, 36, 62, 111]. The normal range is the
+// second-to-last band: 36 to 62 here.
 function hrvRange(list) {
   if (!Array.isArray(list) || list.length < 2) return {};
-  const [lo, hi] = list.length >= 4 ? [list[1], list[2]] : [list[0], list[list.length - 1]];
+  const n = list.length;
+  const [lo, hi] = n >= 4 ? [list[n - 3], list[n - 2]] : [list[0], list[n - 1]];
   return { hrvLow: num(lo), hrvHigh: num(hi) };
 }
