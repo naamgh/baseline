@@ -81,6 +81,17 @@ export function merge() {
     merged.src = prev.date ? 'both' : 'coros';
     days.set(r.date, merged);
   }
+  // Sleep, HRV and resting HR pulled each morning through the official Coros connector
+  // (scripts/coros-mcp-import.py). These win over the Training Hub login, which has no sleep.
+  for (const r of readJson(src('coros-sleep.json'), [])) {
+    const prev = days.get(r.date) || { date: r.date, src: 'coros' };
+    days.set(r.date, { ...prev, ...r, sleep: r.sleep || prev.sleep });
+  }
+  // Weigh-ins typed in from the scale app (data/sources/manual-weights.json).
+  for (const r of readJson(src('manual-weights.json'), [])) {
+    const prev = days.get(r.date) || { date: r.date };
+    days.set(r.date, { ...prev, weight: r.weight });
+  }
   const daily = [...days.values()].filter((r) => r.date).sort((a, b) => a.date.localeCompare(b.date));
   // Resting HR under 40 bpm is a bad reading for this athlete, not a real value.
   for (const r of daily) if (r.rhr != null && r.rhr < 40) delete r.rhr;
