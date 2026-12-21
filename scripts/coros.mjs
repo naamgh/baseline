@@ -59,28 +59,33 @@ export async function fetchCoros({ full = false } = {}) {
   // ---------- Daily: HRV, resting HR, load, VO2max ----------
   let daily = readJson(src('coros-daily.json'), []);
   const rows = [];
-  try {
-    const end = today();
-    const start = full || !state.backfilled ? addDays(end, -365) : addDays(end, -21);
-    for (let a = start; a <= end; a = addDays(a, 28)) {
-      const b = addDays(a, 27) > end ? end : addDays(a, 27);
-      const res = await get(`/analyse/dayDetail/query?startDay=${ymd(a)}&endDay=${ymd(b)}`, 'day detail');
-      const list = res?.data?.dayList || findArray(res);
-      shape('coros day', list[0]);
-      for (const o of list) {
-        const d = pick(o, ['happenDay', 'date']);
-        if (!d) continue;
-        rows.push(clean({
-          date: iso(d), src: 'coros',
-          hrv: num(pick(o, ['avgSleepHrv', 'sleepHrvAvg'])), hrvBase: num(pick(o, ['sleepHrvBase', 'baseline'])),
-          hrvLow: num(pick(o, ['sleepHrvIntervalList'])) ? undefined : num(pick(o, ['sleepHrvLow'])),
-          rhr: num(pick(o, ['testRhr', 'rhr'])), load7: num(pick(o, ['ati'])), load42: num(pick(o, ['cti'])),
-          ratio: num(pick(o, ['tiredRateNew', 'trainingLoadRatio'])), vo2: num(pick(o, ['vo2max'])),
-          recovery: num(pick(o, ['recoveryPct'])), dayLoad: num(pick(o, ['trainingLoad'])),
-        }));
-      }
-    }
-  } catch (e) { errors.push(e.message); }
+  const mapDay = (o) => {
+    const d = pick(o, ['happenDay', 'date']);
+    if (!d) return;
+    rows.push(clean({
+      date: iso(d), src: 'coros',
+      hrv: num(pick(o, ['avgSleepHrv', 'sleepHrvAvg'])), hrvBase: num(pick(o, ['sleepHrvBase', 'baseline'])),
+      hrvLow: num(pick(o, ['sleepHrvAllAvgMin', 'sleepHrvLow'])), hrvHigh: num(pick(o, ['sleepHrvAllAvgMax', 'sleepHrvHigh'])),
+      rhr: num(pick(o, ['testRhr', 'rhr'])), load7: num(pick(o, ['ati'])), load42: num(pick(o, ['cti'])),
+      ratio: num(pick(o, ['tiredRateNew', 'trainingLoadRatio'])), vo2: num(pick(o, ['vo2max'])),
+      recovery: num(pick(o, ['recoveryPct'])), dayLoad: num(pick(o, ['trainingLoad'])),
+    }));
+  };
+  const end = today();
+  const start = full || !state.backfilled ? addDays(end, -365) : addDays(end, -21);
+  // Training Hub has used a few endpoints for daily history over time; try each.
+  for (const [label, path] of [
+    ['analyse', '/analyse/query'],
+    ['day detail', `/analyse/dayDetail/query?startDay=${ymd(start)}&endDay=${ymd(end)}`],
+    ['analyse range', `/analyse/query?startDay=${ymd(start)}&endDay=${ymd(end)}`],
+  ]) {
+    try {
+      const res = await get(path, label);
+      shape('coros ' + label, res?.data ?? res);
+      const list = res?.data?.dayList || res?.data?.t7dayList || findArray(res?.data);
+      list.forEach(mapDay);
+    } catch (e) { console.log(`  coros ${label}: ${e.message}`); }
+  }
   daily = upsertDaily(daily, rows.filter((r) => Object.keys(r).length > 2));
 
   // Current EvoLab predictions
@@ -95,8 +100,20 @@ export async function fetchCoros({ full = false } = {}) {
       if (r.type === 4) preds['10k'] = t; if (r.type === 5) preds['5k'] = t;
     }
     if (Object.keys(preds).length) profile.coros = { ...profile.coros, predictions: { ...profile.coros?.predictions, ...preds } };
-    const vo2 = num(pick(dash?.data, ['aerobicEnduranceScore', 'vo2max']));
+    const si = dash?.data?.summaryInfo || {};
+    shape('coros sleepHrvData', si.sleepHrvData);
+    const vo2 = num(pick(si, ['vo2max', 'vo2Max']));
     if (vo2) profile.coros = { ...profile.coros, vo2 };
+    if (num(si.lthr)) profile.coros = { ...profile.coros, thresholdHr: num(si.lthr) };
+    if (num(si.ltsp)) profile.coros = { ...profile.coros, thresholdPace: num(si.ltsp) };
+    // Today's snapshot, so history builds up even if no history endpoint answers.
+    const hrvD = si.sleepHrvData || {};
+    const snap = clean({
+      date: today(), src: 'coros', rhr: num(si.rhr), recovery: num(si.recoveryPct),
+      hrv: num(pick(hrvD, ['avgSleepHrv', 'sleepHrvAvg'])), hrvBase: num(pick(hrvD, ['sleepHrvBase', 'baseline'])),
+      hrvLow: num(pick(hrvD, ['sleepHrvAllAvgMin', 'sleepHrvLow'])), hrvHigh: num(pick(hrvD, ['sleepHrvAllAvgMax', 'sleepHrvHigh'])),
+    });
+    if (Object.keys(snap).length > 2) daily = upsertDaily(daily, [snap]);
     writeJson(src('profile.json'), profile);
   } catch (e) { errors.push(e.message); }
 
