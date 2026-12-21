@@ -47,8 +47,12 @@ export default function Health({ d }) {
 
         <Card tone="recovery" span="s6">
           <CardHead title="Body Battery (Garmin)" />
-          {has((v) => v.bbHigh) ? (
-            <Lines labels={labels} series={[{ key: 'h', label: 'High', color: C.recovery.c, data: pts((v) => v.bbHigh), area: true }, { key: 'l', label: 'Low', color: C.heart.c, data: pts((v) => v.bbLow) }]} yDomain={[0, 100]} height={220} format={(v) => Math.round(v)} ariaLabel="Body battery high and low" />
+          {has((v) => v.bbCharged) ? (
+            <>
+              <Legend items={[{ label: 'Charged', color: C.recovery.c }, { label: 'Drained', color: C.heart.c }]} />
+              <Bars data={days.map((x) => ({ label: fmtDate(x.date), short: fmtDate(x.date), values: { c: x.v?.bbCharged || 0, d: x.v?.bbDrained || 0 } }))}
+                keys={[{ key: 'c', color: C.recovery.c, label: 'Charged' }, { key: 'd', color: C.heart.c, label: 'Drained' }]} height={220} format={(v) => Math.round(v)} highlightLast={false} ariaLabel="Body Battery charged and drained each day" />
+            </>
           ) : <Empty>Body Battery appears once Garmin sends daily summaries.</Empty>}
         </Card>
 
