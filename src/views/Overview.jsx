@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Card, CardHead, Num, Stat, Legend, Chips } from '../components/ui.jsx';
 import { Bars, Ring, Spark, Segments, Gauge } from '../components/charts.jsx';
-import { C, SPORTS, SPORT_LABEL, sportColor } from '../lib/colors.js';
+import { C, SPORTS, SPORT_LABEL, sportColor, SLEEP_STAGES, SHADE } from '../lib/colors.js';
 import { addDays, dayName, fmtDate, km, dur, hm, dow } from '../lib/format.js';
 import { sportWeek, avg } from '../lib/data.js';
 import { weekSummary, trendFlags, goalStatus, recent, sleepMin } from '../lib/insights.js';
@@ -75,7 +75,7 @@ export default function Overview({ d, go }) {
           ))}
           {!w.count && <span className="muted">No sessions yet this week</span>}
         </div>
-        <div className="hero-foot"><span className="muted small">Minutes per day</span><button className="link" onClick={() => go('training')}>Training ›</button></div>
+        <div className="hero-foot"><span className="muted small">Minutes per day</span><button className="link" onClick={() => go('activities')}>Activities ›</button></div>
         <Bars data={dayBars} keys={usedSports.map((s) => ({ key: s, color: sportColor(s), label: SPORT_LABEL[s] }))} height={120} format={(v) => `${Math.round(v)} min`} highlightLast={false} ariaLabel="Minutes trained each day this week" />
       </Card>
 
@@ -88,7 +88,7 @@ export default function Overview({ d, go }) {
         </div>
       </Card>
 
-      <Card tone="run" span="s3" delay={0.08} onClick={() => go('training')} label="Run target">
+      <Card tone="run" span="s3" delay={0.08} onClick={() => go('run')} label="Running">
         <CardHead title="Run" right={<span className="muted">{t.runKmPerWeek} km goal</span>} />
         <div className="ring-wrap">
           <Ring value={runKm} max={t.runKmPerWeek} color={C.run.c} gradient={C.run.g} size={118} label={`${runKm.toFixed(1)} of ${t.runKmPerWeek} km run this week`}>
@@ -98,7 +98,7 @@ export default function Overview({ d, go }) {
         <div className="mini-foot">{Math.round((runKm / (t.runKmPerWeek || 1)) * 100)}% · {w.by.run?.count || 0} runs</div>
       </Card>
 
-      <Card tone="ride" span="s3" delay={0.1} onClick={() => go('training')} label="Ride target">
+      <Card tone="ride" span="s3" delay={0.1} onClick={() => go('ride')} label="Cycling">
         <CardHead title="Ride" right={<span className="muted">{t.rideKmPerWeek} km goal</span>} />
         <div className="ring-wrap">
           <Ring value={rideKm} max={t.rideKmPerWeek} color={C.ride.c} gradient={C.ride.g} size={118} label={`${rideKm.toFixed(0)} of ${t.rideKmPerWeek} km ridden this week`}>
@@ -124,9 +124,7 @@ export default function Overview({ d, go }) {
         <div className="big-line"><span className="num lg">{lastSleep ? hm(lastSleep.sleep.total).replace(' ', '\u2009') : '-'}</span></div>
         {lastSleep?.sleep && (
           <>
-            <Segments parts={[
-              { v: lastSleep.sleep.deep, color: '#6A4CFF', label: 'Deep' }, { v: lastSleep.sleep.light, color: '#A07CFF', label: 'Light' },
-              { v: lastSleep.sleep.rem, color: '#E0A8FF', label: 'REM' }, { v: lastSleep.sleep.awake, color: 'rgba(255,255,255,0.35)', label: 'Awake' }]} />
+            <Segments parts={SLEEP_STAGES.map((s) => ({ v: lastSleep.sleep[s.key], color: s.color, label: s.label }))} />
             <div className="mini-row small"><span>Deep {hm(lastSleep.sleep.deep)}</span><span>REM {hm(lastSleep.sleep.rem)}</span></div>
           </>
         )}
@@ -172,16 +170,16 @@ export default function Overview({ d, go }) {
         </div>
       </Card>
 
-      <Card tone="ride" span="s8" delay={0.2} onClick={() => go('training')} label="12 week volume">
+      <Card tone="ride" span="s8" delay={0.2}>
         <CardHead title="12-week distance" right={<Legend items={usedSports.map((s) => ({ label: SPORT_LABEL[s], color: sportColor(s) }))} />} />
         <Bars data={vol} keys={usedSports.map((s) => ({ key: s, color: sportColor(s), label: SPORT_LABEL[s] }))} height={190} format={(v) => `${v.toFixed(1)} km`} ariaLabel="Weekly distance by sport for the last 12 weeks" />
       </Card>
 
-      <Card tone="load" span="s4" delay={0.22} onClick={() => go('training')} label="Training load">
+      <Card tone="load" span="s4" delay={0.22} onClick={() => go('recovery')} label="Training load">
         <CardHead title="Training load" right={lastLoad && <span className="muted">{fmtDate(lastLoad.date)}</span>} />
         <div className="gauge-wrap">
           <Gauge value={lastLoad?.ratio} min={0.5} max={2} zones={[
-            { from: 0.5, to: 0.8, color: '#5AD8FF' }, { from: 0.8, to: 1.3, color: '#36E39A' }, { from: 1.3, to: 1.5, color: '#FFC247' }, { from: 1.5, to: 2, color: '#FF5C7A' }]} />
+            { from: 0.5, to: 0.8, color: SHADE.soft }, { from: 0.8, to: 1.3, color: SHADE.strong }, { from: 1.3, to: 1.5, color: SHADE.mid }, { from: 1.5, to: 2, color: SHADE.soft }]} />
           <div className="gauge-val"><Num value={lastLoad?.ratio} dp={2} className="lg" /><small>{ratioLabel(lastLoad?.ratio)}</small></div>
         </div>
         <div className="mini-row"><span><b>{lastLoad?.load7 ?? '-'}</b> 7-day</span><span><b>{lastLoad?.load42 ?? '-'}</b> 6-week</span></div>

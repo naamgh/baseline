@@ -1,19 +1,33 @@
-// One hue per metric area. Each has a solid, a soft tint and a gradient pair.
+// Monotone palette: everything is white at different strengths, like iOS widgets.
+// Sports are told apart by shade, not hue. Colour is kept only for small good/bad cues.
+const W = (a) => `rgba(255,255,255,${a})`;
+const tone = (c) => ({ c, g: [c, c] });
 export const C = {
-  run: { c: '#FF8A3D', g: ['#FFB547', '#FF5E3A'] },
-  ride: { c: '#4D9BFF', g: ['#5CE1FF', '#4D6BFF'] },
-  swim: { c: '#2EE6D6', g: ['#7CFFE4', '#16B8D8'] },
-  strength: { c: '#FF4FA3', g: ['#FF8AD0', '#E0338A'] },
-  walk: { c: '#B6F04A', g: ['#DFFF7A', '#7FD12E'] },
-  other: { c: '#A6B0C8', g: ['#D3DAEA', '#8691AD'] },
-  sleep: { c: '#A07CFF', g: ['#C9A8FF', '#7A5CFF'] },
-  recovery: { c: '#36E39A', g: ['#8CFFC9', '#18C27A'] },
-  heart: { c: '#FF5C7A', g: ['#FF9AAE', '#F0365C'] },
-  load: { c: '#FFC247', g: ['#FFE07A', '#FF9F1C'] },
-  goal: { c: '#FFD84D', g: ['#FFF09A', '#FFB020'] },
-  health: { c: '#5AD8FF', g: ['#A6F0FF', '#2CA8F0'] },
+  run: tone('#FFFFFF'),
+  ride: tone('#9EA3AE'),
+  swim: tone('#C9CCD3'),
+  strength: tone('#70757F'),
+  walk: tone('#5B606A'),
+  other: tone('#474B53'),
+  sleep: tone('#FFFFFF'),
+  recovery: tone('#FFFFFF'),
+  heart: tone('#FFFFFF'),
+  load: tone('#FFFFFF'),
+  goal: tone('#FFFFFF'),
+  health: tone('#FFFFFF'),
+  muted: tone('#8E939C'),
 };
+export const SHADE = { strong: '#FFFFFF', mid: '#A9AEB8', soft: '#6C717B', faint: W(0.16) };
+export const GOOD = '#30D158';
+export const BAD = '#FF453A';
 export const sportColor = (s) => (C[s] || C.other).c;
 export const SPORTS = ['run', 'ride', 'swim', 'strength', 'walk', 'other'];
 export const SPORT_LABEL = { run: 'Run', ride: 'Ride', swim: 'Swim', strength: 'Strength', walk: 'Walk', other: 'Other' };
-export const grad = (k) => `linear-gradient(135deg, ${(C[k] || C.other).g[0]}, ${(C[k] || C.other).g[1]})`;
+export const grad = () => 'linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04))';
+export const SLEEP_STAGES = [
+  { key: 'deep', label: 'Deep', color: '#FFFFFF' },
+  { key: 'rem', label: 'REM', color: '#B9BDC6' },
+  { key: 'light', label: 'Light', color: '#6C717B' },
+  { key: 'awake', label: 'Awake', color: '#3A3E46' },
+];
+export const ZONE_SHADES = ['#4A4E57', '#6C717B', '#9EA3AE', '#D0D3D9', '#FFFFFF'];

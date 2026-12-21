@@ -114,7 +114,7 @@ export default function Goals({ d, go }) {
   );
 }
 
-function MiniRing({ label, value, max, unit, tone, dp = 0, onClick }) {
+export function MiniRing({ label, value, max, unit, tone, dp = 0, onClick }) {
   return (
     <button className="mini-ring" onClick={onClick} disabled={!onClick} aria-label={`${label}: ${value.toFixed(dp)} of ${max} ${unit}`}>
       <Ring value={value} max={max} color={C[tone].c} gradient={C[tone].g} size={96} stroke={9}>

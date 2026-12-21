@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useData } from './lib/data.js';
 import { ago } from './lib/format.js';
 import Overview from './views/Overview.jsx';
-import Training from './views/Training.jsx';
+import Sport from './views/Sport.jsx';
 import Recovery from './views/Recovery.jsx';
 import Health from './views/Health.jsx';
 import Goals from './views/Goals.jsx';
@@ -12,7 +12,7 @@ import ActivityDetail from './views/ActivityDetail.jsx';
 import MapView from './views/MapView.jsx';
 
 const NAV = [
-  { id: '', label: 'Overview' }, { id: 'training', label: 'Training' }, { id: 'recovery', label: 'Recovery' },
+  { id: '', label: 'Overview' }, { id: 'run', label: 'Run' }, { id: 'ride', label: 'Ride' }, { id: 'swim', label: 'Swim' }, { id: 'recovery', label: 'Recovery' },
   { id: 'health', label: 'Health' }, { id: 'goals', label: 'Goals' }, { id: 'activities', label: 'Activities' }, { id: 'map', label: 'Map' },
 ];
 
@@ -62,7 +62,8 @@ export default function App() {
             <motion.div key={section + (section === 'activity' ? route : '')} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.28 }}>
               <Alerts d={d} />
               {section === '' && <Overview d={d} go={go} />}
-              {section === 'training' && <Training d={d} go={go} />}
+              {['run', 'ride', 'swim'].includes(section) && <Sport key={section} d={d} go={go} sport={section} />}
+              {section === 'training' && <Sport key="run" d={d} go={go} sport="run" />}
               {section === 'recovery' && <Recovery d={d} go={go} />}
               {section === 'health' && <Health d={d} go={go} />}
               {section === 'goals' && <Goals d={d} go={go} />}

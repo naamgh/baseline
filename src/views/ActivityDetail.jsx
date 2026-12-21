@@ -3,13 +3,12 @@ import { Card, CardHead, Stat, Legend } from '../components/ui.jsx';
 import { Lines } from '../components/charts.jsx';
 import { RouteMini } from './MapView.jsx';
 import { loadDetail, loadRoutes } from '../lib/data.js';
-import { C, sportColor, SPORT_LABEL, grad } from '../lib/colors.js';
+import { C, sportColor, SPORT_LABEL, grad, ZONE_SHADES } from '../lib/colors.js';
 import { fmtDate, fmtTime, km, dur, pace, kmh, dayName } from '../lib/format.js';
 
 const ZONES = [
-  { n: 'Z1', lo: 0, hi: 0.81, color: '#5AD8FF' }, { n: 'Z2', lo: 0.81, hi: 0.9, color: '#36E39A' },
-  { n: 'Z3', lo: 0.9, hi: 0.94, color: '#FFC247' }, { n: 'Z4', lo: 0.94, hi: 1, color: '#FF8A3D' }, { n: 'Z5', lo: 1, hi: 9, color: '#FF5C7A' },
-];
+  { n: 'Z1', lo: 0, hi: 0.81 }, { n: 'Z2', lo: 0.81, hi: 0.9 }, { n: 'Z3', lo: 0.9, hi: 0.94 }, { n: 'Z4', lo: 0.94, hi: 1 }, { n: 'Z5', lo: 1, hi: 9 },
+].map((z, i) => ({ ...z, color: ZONE_SHADES[i] }));
 
 export default function ActivityDetail({ d, id, go }) {
   const a = d.activities.find((x) => x.id === id);
@@ -80,9 +79,9 @@ export default function ActivityDetail({ d, id, go }) {
 
         {ser?.main && (
           <Card tone={a.sport} span="s8">
-            <CardHead title={ser.main.title} right={<Legend items={[{ label: ser.main.label, color: ser.main.color }, ...(ser.hr ? [{ label: 'Heart rate', color: C.heart.c }] : [])]} />} />
+            <CardHead title={ser.main.title} right={<Legend items={[{ label: ser.main.label, color: ser.main.color }, ...(ser.hr ? [{ label: 'Heart rate', color: '#9EA3AE' }] : [])]} />} />
             <Lines labels={ser.labels} series={[{ key: 'm', label: ser.main.label, color: ser.main.color, data: ser.main.data, area: true }]} height={200} format={ser.main.fmt} ariaLabel={ser.main.title} />
-            {ser.hr && <Lines labels={ser.labels} series={[{ key: 'h', label: 'HR', color: C.heart.c, data: ser.hr, area: true }]} height={150} format={(v) => `${Math.round(v)} bpm`} ariaLabel="Heart rate over the activity" />}
+            {ser.hr && <Lines labels={ser.labels} series={[{ key: 'h', label: 'HR', color: '#9EA3AE', data: ser.hr, area: true }]} height={150} format={(v) => `${Math.round(v)} bpm`} ariaLabel="Heart rate over the activity" />}
           </Card>
         )}
 
@@ -104,7 +103,7 @@ export default function ActivityDetail({ d, id, go }) {
         {ser?.alt && (
           <Card tone="walk" span="s12">
             <CardHead title="Elevation" />
-            <Lines labels={ser.labels} series={[{ key: 'a', label: 'Elevation', color: C.walk.c, data: ser.alt, area: true }]} height={130} format={(v) => `${Math.round(v)} m`} ariaLabel="Elevation profile" />
+            <Lines labels={ser.labels} series={[{ key: 'a', label: 'Elevation', color: '#9EA3AE', data: ser.alt, area: true }]} height={130} format={(v) => `${Math.round(v)} m`} ariaLabel="Elevation profile" />
           </Card>
         )}
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, CardHead, Chips, PageHead, RANGES, Legend, Empty, Stat } from '../components/ui.jsx';
 import { Bars, Lines } from '../components/charts.jsx';
-import { C } from '../lib/colors.js';
+import { C, SLEEP_STAGES } from '../lib/colors.js';
 import { addDays, fmtDate, hm } from '../lib/format.js';
 import { dailyRange, avg } from '../lib/data.js';
 
@@ -29,10 +29,11 @@ export default function Recovery({ d }) {
   const hrvs = days.map((x) => x.v?.hrv).filter(Boolean);
   const rhrs = days.map((x) => x.v?.rhr).filter(Boolean);
   const nightsOk = slept.filter((m) => m >= sleepT * 60).length;
+  const loadDays = days.filter((x) => x.v?.load7 != null || x.v?.load42 != null);
 
   return (
     <div className="page">
-      <PageHead title="Sleep and recovery" sub="Coros first, Garmin fills the gaps" right={<Chips label="Range" value={range} onChange={setRange} options={RANGES} />} />
+      <PageHead title="Recovery" sub="Sleep, HRV and training load. Coros first, Garmin fills the gaps" right={<Chips label="Range" value={range} onChange={setRange} options={RANGES} />} />
       <div className="bento">
         <Card tone="recovery" span="s3"><Stat label="Avg HRV" value={hrvs.length ? Math.round(avg(hrvs)) : '-'} unit="ms" sub={`${hrvs.length} nights`} /></Card>
         <Card tone="heart" span="s3" delay={0.04}><Stat label="Avg resting HR" value={rhrs.length ? Math.round(avg(rhrs)) : '-'} unit="bpm" sub={rhrs.length ? `low ${Math.min(...rhrs)}` : null} /></Card>
@@ -40,10 +41,10 @@ export default function Recovery({ d }) {
         <Card tone="sleep" span="s3" delay={0.12}><Stat label={`Nights over ${sleepT}h`} value={slept.length ? `${nightsOk}/${slept.length}` : '-'} sub={slept.length ? `${Math.round((nightsOk / slept.length) * 100)}%` : null} /></Card>
 
         <Card tone="recovery" span="s8">
-          <CardHead title="Overnight HRV" right={<Legend items={[{ label: 'HRV', color: C.recovery.c }, { label: 'Baseline', color: '#ffffff99', dashed: true }, { label: 'Normal range', color: C.recovery.c + '44' }]} />} />
+          <CardHead title="Overnight HRV" right={<Legend items={[{ label: 'HRV', color: '#fff' }, { label: 'Baseline', color: '#8E939C', dashed: true }, { label: 'Normal range', color: 'rgba(255,255,255,0.2)' }]} />} />
           {has((v) => v.hrv) ? (
             <Lines labels={labels} band={days.map((x, i) => ({ x: i, lo: x.v?.hrvLow ?? null, hi: x.v?.hrvHigh ?? null }))}
-              series={[{ key: 'h', label: 'HRV', color: C.recovery.c, data: pts((v) => v.hrv), area: true }, { key: 'b', label: 'Baseline', color: '#ffffff99', data: pts((v) => v.hrvBase), dashed: true, width: 1.5 }]}
+              series={[{ key: 'h', label: 'HRV', color: C.recovery.c, data: pts((v) => v.hrv), area: true }, { key: 'b', label: 'Baseline', color: '#8E939C', data: pts((v) => v.hrvBase), dashed: true, width: 1.5 }]}
               height={230} format={(v) => `${Math.round(v)} ms`} ariaLabel="Overnight HRV with baseline and normal range" />
           ) : <Empty>No HRV in this range.</Empty>}
         </Card>
@@ -56,11 +57,30 @@ export default function Recovery({ d }) {
         </Card>
 
         <Card tone="sleep" span="s12">
-          <CardHead title="Sleep" right={<Legend items={[{ label: 'Deep', color: '#6A4CFF' }, { label: 'Light', color: '#A07CFF' }, { label: 'REM', color: '#E0A8FF' }, { label: 'Awake', color: 'rgba(255,255,255,0.35)' }, { label: `${sleepT}h target`, color: '#fff', dashed: true }]} />} />
+          <CardHead title="Sleep" right={<Legend items={[...SLEEP_STAGES.map((x) => ({ label: x.label, color: x.color })), { label: `${sleepT}h target`, color: '#fff', dashed: true }]} />} />
           {slept.length ? (
-            <Bars data={sleepBars} keys={[{ key: 'deep', color: '#6A4CFF', label: 'Deep' }, { key: 'light', color: '#A07CFF', label: 'Light' }, { key: 'rem', color: '#E0A8FF', label: 'REM' }, { key: 'awake', color: 'rgba(255,255,255,0.35)', label: 'Awake' }]}
+            <Bars data={sleepBars} keys={SLEEP_STAGES.map((x) => ({ key: x.key, color: x.color, label: x.label }))}
               target={sleepT} height={240} format={(v) => hm(v * 60)} highlightLast={false} ariaLabel="Nightly sleep by stage" />
           ) : <Empty>No sleep tracked in this range.</Empty>}
+        </Card>
+
+        <Card tone="load" span="s8">
+          <CardHead title="Training load (Coros)" right={<Legend items={[{ label: '7-day', color: C.load.c }, { label: '6-week', color: C.ride.c }]} />} />
+          {loadDays.length > 1 ? (
+            <Lines labels={loadDays.map((x) => fmtDate(x.date))}
+              series={[{ key: 'l7', label: '7-day', color: C.load.c, data: loadDays.map((x, i) => ({ x: i, y: x.v.load7 })), area: true },
+                       { key: 'l42', label: '6-week', color: C.ride.c, data: loadDays.map((x, i) => ({ x: i, y: x.v.load42 })) }]}
+              height={220} format={(v) => Math.round(v)} ariaLabel="7-day and 6-week training load" />
+          ) : <Empty>Load history arrives with Coros data.</Empty>}
+        </Card>
+
+        <Card tone="load" span="s4">
+          <CardHead title="Load ratio" />
+          {loadDays.length > 1 ? (
+            <Lines labels={loadDays.map((x) => fmtDate(x.date))} series={[{ key: 'r', label: 'Ratio', color: C.heart.c, data: loadDays.map((x, i) => ({ x: i, y: x.v.ratio })) }]}
+              band={loadDays.map((_, i) => ({ x: i, lo: 0.8, hi: 1.3 }))} height={220} format={(v) => v.toFixed(2)} ariaLabel="Acute to chronic load ratio, with the 0.8 to 1.3 sweet spot shaded" />
+          ) : <Empty>No ratio data yet.</Empty>}
+          <p className="muted small">Shaded band is the 0.8 to 1.3 sweet spot.</p>
         </Card>
 
         <Card tone="heart" span="s6">
