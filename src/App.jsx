@@ -7,13 +7,14 @@ import Sport from './views/Sport.jsx';
 import Recovery from './views/Recovery.jsx';
 import Health from './views/Health.jsx';
 import Goals from './views/Goals.jsx';
+import Insights from './views/Insights.jsx';
 import Activities from './views/Activities.jsx';
 import ActivityDetail from './views/ActivityDetail.jsx';
 const MapView = lazy(() => import('./views/MapView.jsx'));
 
 const NAV = [
   { id: '', label: 'Overview' }, { id: 'run', label: 'Run' }, { id: 'ride', label: 'Ride' }, { id: 'swim', label: 'Swim' }, { id: 'recovery', label: 'Recovery' },
-  { id: 'health', label: 'Health' }, { id: 'goals', label: 'Goals' }, { id: 'activities', label: 'Activities' }, { id: 'map', label: 'Map' },
+  { id: 'insights', label: 'Insights' }, { id: 'health', label: 'Health' }, { id: 'goals', label: 'Goals' }, { id: 'activities', label: 'Activities' }, { id: 'map', label: 'Map' },
 ];
 
 function useRoute() {
@@ -67,6 +68,7 @@ export default function App() {
               {section === 'recovery' && <Recovery d={d} go={go} />}
               {section === 'health' && <Health d={d} go={go} />}
               {section === 'goals' && <Goals d={d} go={go} />}
+              {section === 'insights' && <Insights d={d} go={go} />}
               {section === 'activities' && <Activities d={d} go={go} />}
               {section === 'activity' && <ActivityDetail d={d} id={route.split('/')[1]} go={go} />}
               {section === 'map' && <Suspense fallback={<Loading />}><MapView d={d} go={go} /></Suspense>}

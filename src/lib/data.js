@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { todayStr, addDays, weekStart, daysBetween } from './format.js';
 
-const base = import.meta.env.BASE_URL + 'data/';
+const base = (import.meta.env?.BASE_URL ?? '/') + 'data/';
 const get = (f) => fetch(base + f, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 // Used when config.json is missing or has a typo, so the site still works.
 const DEFAULT_CONFIG = {

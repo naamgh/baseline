@@ -348,3 +348,30 @@ h2.card-title { margin: 0; }
 
 .wc-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .weight-chart .legend { margin-bottom: 6px; }
+
+/* Insights */
+.eyebrow { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; }
+.ins-headline { font-size: clamp(19px, 2.3vw, 24px); line-height: 1.45; font-weight: 500; letter-spacing: -0.01em; }
+.ins-actions ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; line-height: 1.45; }
+.ins-actions li::marker { color: var(--ink-3); font-weight: 700; }
+.ins-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 22px 0 6px; }
+.ins-nav .chip { background: rgba(255, 255, 255, 0.07); }
+.ins-nav .chip .muted { margin-left: 4px; }
+.ins-section { margin-top: 30px; scroll-margin-top: 70px; }
+.ins-sec-head { margin-bottom: 14px; }
+.ins-sec-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+.ins-sec-head p { color: var(--ink-3); margin-top: 2px; }
+.ins-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 10px; }
+.ins-top h3 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.01em; display: flex; gap: 9px; align-items: baseline; }
+.ins-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); transform: translateY(-1px); }
+.tone-good .ins-dot { background: #30D158; }
+.tone-warn .ins-dot { background: #FF9F0A; }
+.ins-stat { text-align: right; flex: none; }
+.ins-stat b { display: block; font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ins-stat span { font-size: 11.5px; color: var(--ink-3); }
+.ins-body { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); max-width: 70ch; }
+.ins-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+@media (max-width: 900px) { .ins-split { grid-template-columns: 1fr; } }
+.ins-spark { margin-top: 12px; opacity: 0.85; }
+.ins-foot { margin-top: 28px; max-width: 80ch; }
+@media (max-width: 640px) { .ins-headline { font-size: 17px; line-height: 1.5; } .ins-stat b { font-size: 24px; } }
