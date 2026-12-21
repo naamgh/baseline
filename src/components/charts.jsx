@@ -85,7 +85,7 @@ export function Bars({ data, keys, height = 180, format = (v) => v, target, high
 }
 
 /** Line or area. series: [{key, color, data: [{x: index, y}], area?, dashed?}] labels: x labels */
-export function Lines({ series: raw, labels, height = 180, band: rawBand, target, yDomain, format = (v) => v, ariaLabel, dots = false }) {
+export function Lines({ series: raw, labels, ticks, height = 180, band: rawBand, target, yDomain, format = (v) => v, ariaLabel, dots = false }) {
   // Join across missing days so sparse series still read as a trend.
   const series = raw.map((s) => ({ ...s, data: s.data.filter((p) => p.y != null) }));
   const band = rawBand?.filter((b) => b.lo != null && b.hi != null);
@@ -134,7 +134,7 @@ export function Lines({ series: raw, labels, height = 180, band: rawBand, target
                 initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease }} />
           )}
           {(dots || sparse) && series.filter((s) => !s.dashed).map((s) => s.data.map((p) => <circle key={s.key + p.x} cx={x(p.x)} cy={y(p.y)} r="2.5" fill={s.color} />))}
-          {labels.map((l, i) => i % every === 0 && <text key={i} x={x(i)} y={height - 6} className="axis" textAnchor="middle">{l}</text>)}
+          {(ticks || labels).map((l, i) => i % every === 0 && <text key={i} x={x(i)} y={height - 6} className="axis" textAnchor="middle">{l}</text>)}
           {hover != null && (
             <g>
               <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={height - pad.b} className="hover-line" />

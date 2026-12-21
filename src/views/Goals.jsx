@@ -6,6 +6,7 @@ import { addDays, fmtDate, km, dur, pace, daysBetween } from '../lib/format.js';
 import { sportWeek, avg } from '../lib/data.js';
 import { goalStatus, recent, sleepMin } from '../lib/insights.js';
 import CourseProfile from '../components/CourseProfile.jsx';
+import WeightChart, { weeklyWeights } from '../components/WeightChart.jsx';
 
 export default function Goals({ d, go }) {
   const g = useMemo(() => goalStatus(d), [d]);
@@ -91,10 +92,11 @@ export default function Goals({ d, go }) {
         <Card tone="goal" span="s4">
           <CardHead title="Weight" />
           <div className="kv big-kv">
-            <span>Now</span><b>{d.weight?.toFixed(1) ?? '-'} kg</b>
+            <span>Latest</span><b>{d.weight?.toFixed(1) ?? '-'} kg</b>
+            <span>This week's avg</span><b>{weeklyWeights(d.daily).slice(-1)[0]?.weight.toFixed(1) ?? '-'} kg</b>
             {(t.weightKg || []).map((w, i) => <Fragment key={i}><span>Target {i + 1}</span><b>{w} kg {d.weight ? <em>({(d.weight - w).toFixed(1)} to go)</em> : null}</b></Fragment>)}
           </div>
-          {weights.length > 1 && <Lines labels={weights.map((r) => fmtDate(r.date))} series={[{ key: 'w', label: 'Weight', color: C.goal.c, data: weights.map((r, x) => ({ x, y: r.weight })) }]} dots height={110} format={(v) => `${v.toFixed(1)} kg`} ariaLabel="Weight trend" />}
+          <WeightChart d={d} height={130} compact />
         </Card>
 
         <Card tone="goal" span="s4">

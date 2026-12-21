@@ -7,6 +7,7 @@ import { addDays, dayName, fmtDate, km, dur, hm, dow } from '../lib/format.js';
 import { sportWeek } from '../lib/data.js';
 import { weekSummary, trendFlags, goalStatus, readiness } from '../lib/insights.js';
 import RouteMini from '../components/LazyRoute.jsx';
+import { weeklyWeights } from '../components/WeightChart.jsx';
 import { ActivityRow } from './Activities.jsx';
 
 const INFO = {
@@ -51,6 +52,7 @@ export default function Overview({ d, go }) {
   const nextRace = goals.races[0];
   const hits = (sport, target) => d.weeks.slice(-9, -1).filter((wk) => sportWeek(wk, sport) >= target * 1000).length;
   const s = ready.sleepRow?.sleep;
+  const wAvg = weeklyWeights(d.daily).slice(-1)[0]?.weight;
 
   return (
     <div className="bento">
@@ -182,7 +184,7 @@ export default function Overview({ d, go }) {
       <Card span="s6" delay={0.16} onClick={() => go('health')} label="Body">
         <CardHead title="Body" right={<span className="muted">Health ›</span>} />
         <div className="body-grid four">
-          <Stat label="Weight" value={d.weight ? d.weight.toFixed(1) : '-'} unit="kg" sub={t.weightKg && d.weight ? `${(d.weight - t.weightKg[0]).toFixed(1)} kg to ${t.weightKg[0]}` : null} />
+          <Stat label="Weight · weekly avg" value={wAvg ? wAvg.toFixed(1) : '-'} unit="kg" sub={wAvg ? `latest ${d.weight?.toFixed(1)} · ${t.weightKg ? `${(wAvg - t.weightKg[0]).toFixed(1)} to ${t.weightKg[0]}` : ''}` : null} />
           <Stat label="FTP" value={wkg ? wkg.toFixed(2) : '-'} unit="W/kg" sub={d.ftp ? `${d.ftp} W · goal ${t.ftpWattsPerKg}` : null} />
           <Stat label="VO2max" value={[...d.daily].reverse().find((r) => r.vo2)?.vo2 ?? d.profile.coros?.vo2 ?? '-'} sub="Coros" />
           <Stat label="Resting HR" value={ready.rhr.avg7 ?? '-'} unit="bpm" sub="7-day avg" />

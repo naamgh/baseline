@@ -345,3 +345,6 @@ h2.card-title { margin: 0; }
 .course-text { margin-top: 8px; font-size: 13.5px; color: var(--ink-2); }
 .cd-num .num.xl { font-size: clamp(48px, 7vw, 72px); }
 .search input::placeholder { color: rgba(235, 235, 245, 0.6); }
+
+.wc-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.weight-chart .legend { margin-bottom: 6px; }

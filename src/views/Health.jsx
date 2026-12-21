@@ -1,4 +1,5 @@
 import { useParam } from '../lib/params.js';
+import WeightChart, { weeklyWeights } from '../components/WeightChart.jsx';
 import { Card, CardHead, Chips, PageHead, RANGES, Legend, Empty, Stat } from '../components/ui.jsx';
 import { Bars, Lines } from '../components/charts.jsx';
 import { C, SHADE } from '../lib/colors.js';
@@ -23,7 +24,7 @@ export default function Health({ d }) {
       <div className="bento">
         <Card tone="health" span="s3"><Stat label="Avg steps" value={steps.length ? Math.round(avg(steps)).toLocaleString() : '-'} sub="per day" /></Card>
         <Card tone="heart" span="s3" delay={0.04}><Stat label="Avg stress" value={stress.length ? Math.round(avg(stress)) : '-'} sub="0 to 100" /></Card>
-        <Card tone="goal" span="s3" delay={0.08}><Stat label="Weight" value={d.weight?.toFixed(1) ?? '-'} unit="kg" sub={t.weightKg ? `targets ${t.weightKg.join(' then ')} kg` : null} /></Card>
+        <Card tone="goal" span="s3" delay={0.08}><Stat label="Weight · weekly avg" value={weeklyWeights(d.daily).slice(-1)[0]?.weight.toFixed(1) ?? '-'} unit="kg" sub={`latest ${d.weight?.toFixed(1) ?? '-'} · targets ${(t.weightKg || []).join(' then ')} kg`} /></Card>
         <Card tone="recovery" span="s3" delay={0.12}><Stat label="VO2max" value={[...d.daily].reverse().find((r) => r.vo2)?.vo2 ?? d.profile.coros?.vo2 ?? '-'} sub="Coros EvoLab" /></Card>
 
         <Card tone="health" span="s8">
@@ -37,12 +38,8 @@ export default function Health({ d }) {
         </Card>
 
         <Card tone="goal" span="s6">
-          <CardHead title="Weight" right={<Legend items={[{ label: 'Weight', color: C.goal.c }, { label: 'Targets', color: '#fff', dashed: true }]} />} />
-          {weights.length > 1 ? (
-            <Lines labels={weights.map((r) => fmtDate(r.date, true))} series={[{ key: 'w', label: 'Weight', color: C.goal.c, data: weights.map((r, x) => ({ x, y: r.weight })) },
-              ...(t.weightKg || []).map((tw, i) => ({ key: 't' + i, label: `Target ${i + 1}`, color: '#ffffff80', dashed: true, width: 1.3, data: weights.map((_, x) => ({ x, y: tw })) }))]}
-              dots height={220} format={(v, s) => `${v.toFixed(1)} kg`} ariaLabel="Weight over time against targets" />
-          ) : <Empty>Log weight in Coros or on a Garmin scale and it shows here.</Empty>}
+          <CardHead title="Weight" info="Daily weigh-ins move up and down with water, food and training. The weekly average smooths that out, so it's the better guide to whether you're actually trending towards your target." />
+          <WeightChart d={d} targets={t.weightKg || []} />
         </Card>
 
         <Card tone="recovery" span="s6">
