@@ -2,7 +2,7 @@
   "name": "Nam",
   "timezone": "Australia/Sydney",
   "weekStart": "monday",
-  "ftpWatts": 230,
+  "ftpWatts": 220,
   "thresholdHr": 170,
   "maxHr": 190,
   "targets": {
