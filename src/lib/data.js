@@ -5,7 +5,7 @@ const base = (import.meta.env?.BASE_URL ?? '/') + 'data/';
 const get = (f) => fetch(base + f, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 // Used when config.json is missing or has a typo, so the site still works.
 const DEFAULT_CONFIG = {
-  ftpWatts: 230, thresholdHr: 170,
+  ftpWatts: 220, thresholdHr: 170,
   targets: { runKmPerWeek: 30, rideKmPerWeek: 200, sleepHours: 7, weightKg: [65, 60], ftpWattsPerKg: 3.5 },
   races: [],
 };
