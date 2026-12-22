@@ -536,3 +536,11 @@ h2.card-title { margin: 0; }
   .sg { padding: 10px 12px; }
   .sg-r { font-size: 13px; } .sg-r b { font-size: 15px; }
 }
+
+/* Today's date in the header, large screens only (the Today card carries it on phones) */
+.top-date { display: none; }
+@media (min-width: 761px) {
+  .top { position: relative; }
+  .top-date { display: block; position: absolute; left: 50%; transform: translateX(-50%); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .top-date span { color: var(--ink-3); font-weight: 600; }
+}
