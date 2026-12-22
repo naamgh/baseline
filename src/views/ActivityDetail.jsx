@@ -36,24 +36,19 @@ export default function ActivityDetail({ d, id, go }) {
 
   const isRun = a.sport === 'run' || a.sport === 'walk';
 
-  const stats = [
+  const headline = [
     a.dist && ['Distance', km(a.dist, 2), 'km'],
     ['Moving time', dur(a.time)],
     isRun && a.speed && ['Pace', pace(a.speed), '/km'],
     a.sport === 'ride' && a.speed && ['Speed', kmh(a.speed), 'km/h'],
     a.sport === 'swim' && a.speed && ['Pace', dur(100 / a.speed), '/100m'],
-    a.elev != null && ['Climbing', Math.round(a.elev), 'm'],
-    a.hr && ['Avg HR', Math.round(a.hr), 'bpm'],
-    a.maxHr && ['Max HR', Math.round(a.maxHr), 'bpm'],
-    a.watts && ['Avg power', Math.round(a.watts), 'W'],
-    a.np && ['Normalised', Math.round(a.np), 'W'],
-    a.cad && ['Cadence', Math.round(a.cad), isRun ? 'spm' : 'rpm'],
-    a.load && ['Training load', a.load],
-    a.tss && ['TSS', Math.round(a.tss)],
-    a.re && ['Relative effort', a.re],
-    a.kcal && ['Calories', Math.round(a.kcal), 'kcal'],
-    a.temp != null && ['Temp', Math.round(a.temp), '°C'],
   ].filter(Boolean);
+  const groups = [
+    ['Heart rate', [a.hr && ['Average', Math.round(a.hr), 'bpm'], a.maxHr && ['Max', Math.round(a.maxHr), 'bpm']]],
+    ['Power', [a.watts && ['Average', Math.round(a.watts), 'W'], a.np && ['Normalised', Math.round(a.np), 'W']]],
+    ['Effort', [a.load && ['Training load', a.load], a.tss && ['TSS', Math.round(a.tss)], a.re && ['Relative effort', a.re], a.kcal && ['Calories', Math.round(a.kcal), 'kcal']]],
+    ['Form and conditions', [a.cad && ['Cadence', Math.round(a.cad), isRun ? 'spm' : 'rpm'], a.elev != null && ['Climbing', Math.round(a.elev), 'm'], a.temp != null && ['Temp', Math.round(a.temp), '°C']]],
+  ].map(([t, rows]) => [t, rows.filter(Boolean)]).filter(([, rows]) => rows.length);
 
   const ser = detail && buildSeries(detail, a);
   return (
@@ -68,7 +63,19 @@ export default function ActivityDetail({ d, id, go }) {
 
       <div className="bento">
         <Card tone={a.sport} span="s12">
-          <div className="stat-grid">{stats.map(([l, v, u]) => <Stat key={l} label={l} value={v} unit={u} />)}</div>
+          <div className="hl-stats">{headline.map(([l, v, u]) => <Stat key={l} label={l} value={v} unit={u} />)}</div>
+          {groups.length > 0 && (
+            <div className="stat-groups">
+              {groups.map(([t, rows]) => (
+                <div className="sg" key={t}>
+                  <div className="sg-t">{t}</div>
+                  {rows.map(([l, v, u]) => (
+                    <div className="sg-r" key={l}><span>{l}</span><b>{v}{u && <em>{u}</em>}</b></div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
           {cleanDesc(a.desc) && <p className="desc">{cleanDesc(a.desc)}</p>}
           {a.stravaId && <a className="link" href={`https://www.strava.com/activities/${a.stravaId}`} target="_blank" rel="noreferrer">Open on Strava ›</a>}
         </Card>

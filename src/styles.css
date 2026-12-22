@@ -517,3 +517,22 @@ h2.card-title { margin: 0; }
 /* Secondary text brighter on lit glass, with a faint shadow for legibility */
 :root { --ink-2: rgba(255, 255, 255, 0.86); --ink-3: rgba(255, 255, 255, 0.72); }
 .card, .nav-in, .detail-hero { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+
+/* Activity detail: headline numbers, then grouped platters */
+.hl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+.hl-stats .stat-v { font-size: 30px; }
+.stat-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.sg { padding: 12px 14px; border-radius: 18px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04)); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 0.5px rgba(255, 255, 255, 0.07); }
+.sg-t { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+.sg-r { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; font-size: 14px; }
+.sg-r + .sg-r { border-top: 0.5px solid rgba(255, 255, 255, 0.09); }
+.sg-r span { color: var(--ink-2); }
+.sg-r b { font-weight: 650; font-variant-numeric: tabular-nums; font-size: 16px; }
+.sg-r em { font-style: normal; font-weight: 500; font-size: 12px; color: var(--ink-3); margin-left: 3px; }
+@media (max-width: 520px) {
+  .hl-stats { gap: 8px; }
+  .hl-stats .stat-v { font-size: 24px; }
+  .stat-groups { grid-template-columns: 1fr 1fr; }
+  .sg { padding: 10px 12px; }
+  .sg-r { font-size: 13px; } .sg-r b { font-size: 15px; }
+}
