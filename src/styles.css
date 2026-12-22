@@ -10,7 +10,9 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+html { background: var(--bg); }
+body { background: transparent; }
+html, body { margin: 0; color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 body { min-height: 100vh; font-size: 15px; line-height: 1.45; font-feature-settings: "tnum" 1; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
 h1, h2, h3, p { margin: 0; }
@@ -425,3 +427,93 @@ h2.card-title { margin: 0; }
 .nudge .eyebrow { margin-bottom: 2px; }
 .nudge-text { font-size: 18px; font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; max-width: 60ch; }
 .nudge .link { margin-top: 4px; }
+
+/* =====================================================================
+   Liquid glass (iPhone style)
+   Glass only reads as glass when there is light behind it to bend, so the
+   wallpaper gets soft, muted light pools. Content stays monotone white.
+   ===================================================================== */
+.bg { background: radial-gradient(140% 100% at 50% -10%, #1C2233 0%, #0A0C12 55%, #040406 100%); }
+.bg i { filter: blur(70px); }
+.bg .b1 { width: 46vmax; height: 46vmax; left: -10vmax; top: -12vmax; background: #4B5FA6; opacity: 0.55; }
+.bg .b2 { width: 40vmax; height: 40vmax; right: -12vmax; top: 18vmax; background: #6E5A9E; opacity: 0.45; }
+.bg .b3 { width: 38vmax; height: 38vmax; left: 15vmax; bottom: -16vmax; background: #3C7F86; opacity: 0.4; }
+.bg .b4 { width: 30vmax; height: 30vmax; right: 10vmax; bottom: -6vmax; background: #9A7262; opacity: 0.28; }
+
+/* Glass surface: translucent fill, heavy blur, bright rim, soft specular sheen */
+.card, .detail-hero {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.08) 100%);
+  border: 0;
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.08);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 18px 50px -18px rgba(0, 0, 0, 0.6);
+}
+/* Rim light: a gradient border that catches light top-left and bottom-right */
+.card::before, .detail-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 22%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.1) 78%, rgba(255, 255, 255, 0.35) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* Specular sheen across the top of each panel */
+.card::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(120% 60% at 15% -10%, rgba(255, 255, 255, 0.16), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 35%);
+}
+.card-click:hover { background: linear-gradient(145deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.07) 45%, rgba(255, 255, 255, 0.1) 100%); }
+.detail-hero::before { display: none; }
+
+/* Inner glass: tiles, pills and rows inside cards sit like iOS widget platters */
+.tm, .prog, .flag-line, .flag, .best, .info, .pill, .src, .ins-nav .chip, .more, .search input {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+  border: 0;
+}
+.prog:hover, .flag-line:hover, .best:not(:disabled):hover { background: linear-gradient(160deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06)); }
+.act-row:hover { background: rgba(255, 255, 255, 0.07); }
+.act-ic { background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06)); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.4), 0 4px 12px -4px rgba(0, 0, 0, 0.5); }
+
+/* Floating capsule tab bar, like the iOS 26 tab bar */
+.nav { background: none; border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 8px 0 10px; }
+.nav-in {
+  width: fit-content; max-width: calc(100% - 24px); padding: 5px; border-radius: 99px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(30px) saturate(190%) brightness(1.1); -webkit-backdrop-filter: blur(30px) saturate(190%) brightness(1.1);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.35), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+}
+.nav-pill { background: linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.12)); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), 0 2px 8px -2px rgba(0, 0, 0, 0.4); }
+@media (max-width: 760px) {
+  .nav-in { padding-right: 5px; mask-image: none; -webkit-mask-image: none; }
+}
+
+/* Segmented controls and chips */
+.chips { background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04)); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+.chip.on { background: linear-gradient(160deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.14)); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), 0 2px 6px -2px rgba(0, 0, 0, 0.4); }
+
+/* Header capsules */
+.st { background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)); border: 0; box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.logo { background: linear-gradient(160deg, #fff, #D9DCE3); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.1), 0 4px 14px -4px rgba(255, 255, 255, 0.35); }
+
+/* Bars and rings pick up a little glass too */
+.prog-bar { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.3); }
+.prog-bar > div { background: linear-gradient(180deg, #fff, #E4E6EB); box-shadow: 0 0 10px rgba(255, 255, 255, 0.35); }
+.prog-bar > div.muted-fill { background: linear-gradient(180deg, #C4C8D0, #9EA3AE); box-shadow: none; }
+.tip, .info-pop { background: rgba(40, 42, 50, 0.6); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3), 0 14px 30px -10px #000; }
+.alert { background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05)); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.3); border: 0; }
+.leaf { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+
+/* Softer, rounder corners on the platters, iOS style */
+.tm, .prog { border-radius: 20px; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .card, .nav-in, .tip, .info-pop { background: #1C1D22; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+/* Secondary text brighter on lit glass, with a faint shadow for legibility */
+:root { --ink-2: rgba(255, 255, 255, 0.86); --ink-3: rgba(255, 255, 255, 0.72); }
+.card, .nav-in, .detail-hero { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
