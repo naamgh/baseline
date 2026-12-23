@@ -14,6 +14,10 @@ on:
         description: 'Re-download all history instead of just recent days'
         type: boolean
         default: false
+      weights:
+        description: 'Weigh-ins from the iPhone Shortcut, e.g. 2026-12-23 07:12=69.1;2026-12-22 07:05=68.9'
+        type: string
+        default: ''
   push:
     branches: [main]
 
@@ -55,6 +59,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      - name: Save weigh-ins sent from the iPhone Shortcut
+        if: github.event_name == 'workflow_dispatch' && inputs.weights != ''
+        env:
+          WEIGHTS: ${{ inputs.weights }}
+        run: node scripts/import-weights.mjs
 
       - name: Fetch Strava, Garmin and Coros
         if: steps.gate.outputs.skip != 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'Coros sleep and HRV'))
